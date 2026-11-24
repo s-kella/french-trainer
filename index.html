@@ -304,7 +304,7 @@ button.deck-select{cursor:pointer;text-align:left;white-space:nowrap;overflow:hi
 .type-input:focus{outline:none;border-color:var(--accent-2);}
 .type-input.correct{border-color:var(--success);background:var(--success-bg);}
 .type-input.wrong{border-color:var(--danger);background:var(--danger-bg);}
-.reveal-label{font-size:.82rem;color:var(--accent-2);}
+.reveal-label{font-size:.95rem;color:var(--accent-2);}
 .accent-row{display:flex;flex-wrap:wrap;gap:5px;}
 .accent-key{
   width:26px;height:26px;border-radius:7px;border:1px solid var(--border);background:var(--surface);
@@ -316,7 +316,12 @@ button.deck-select{cursor:pointer;text-align:left;white-space:nowrap;overflow:hi
 .hintbtn, .revealbtn, .accentbtn{
   flex:none;width:26px;height:26px;border-radius:50%;border:1px solid var(--border);background:var(--surface);
   color:var(--accent-2);cursor:pointer;font-size:.78rem;font-weight:700;line-height:1;
+  display:inline-flex;align-items:center;justify-content:center;padding:0;
 }
+.revealbtn svg{width:16px;height:16px;display:block;margin:auto;}
+/* é reads small next to the solid eye icon */
+.accentbtn{font-size:1rem;padding-bottom:3px;}  /* the serif é sits low in its line box */
+.conjug-grid .accentbtn{font-size:.85rem;padding-bottom:2px;}
 .hintbtn:disabled, .revealbtn:disabled{opacity:.35;cursor:default;}
 /* accented-letters helper is opt-in per field: collapsed by default so it
    never eats space for words that don't need it, this button is the only
@@ -1791,7 +1796,7 @@ function fieldBlock(entry, field){
       (tr ? '<span class="conjug-tr">'+tr+'</span>' : '')+
       '<span class="field-actions">'+
       '<button type="button" class="hintbtn" data-field="'+field+'" title="Подсказка (без балла)">?</button>'+
-      (mode==="type" ? '<button type="button" class="revealbtn" data-field="'+field+'" title="Показать ответ (без балла)">👁</button>' : '')+
+      (mode==="type" ? '<button type="button" class="revealbtn" data-field="'+field+'" title="Показать ответ (без балла)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg></button>' : '')+
       (needsAccent ? '<button type="button" class="accentbtn" data-field="'+field+'" title="Показать спецсимволы">é</button>' : '')+
     '</span></div>';
   if(mode==="choice"){
