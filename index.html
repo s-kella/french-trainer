@@ -1202,6 +1202,38 @@ function acceptableSet(fullText){
   });
   return set;
 }
+// A noun typed with the other kind of article still counts ("le train" for
+// "un train", "une idée" for "l'idée") — both are fine French for most nouns.
+// Not for the ones that take one article at least ~85% of the time in speech
+// (body parts, seasons, "le temps", "la fin"...) or where the article is part
+// of a fixed expression ("un peu", "une fois") — those stay strict.
+var FIXED_ARTICLE = {};
+["un peu","une fois","un an","le temps","la fin","le fait","la guerre","l'or","la suite",
+ "la main","le corps","le cœur","le pied","l'aide","le niveau",
+ "l'heure de pointe","le permis de conduire","le feu","le quai","le terminus","le guichet","le bout",
+ "le printemps","l'été","l'automne","l'hiver"
+].forEach(function(w){ FIXED_ARTICLE[w] = true; });
+// l' hides the gender, so a noun written with l' only gets its indefinite
+// form when the gender is known — from this list or an "м.р."/"ж.р." note
+// in the translation. Otherwise it stays strict rather than accept
+// "un autoroute".
+var ELIDED_GENDER = {"autoroute":"une", "idée":"une", "effet":"un", "endroit":"un", "aide":"une", "or":"un"};
+function otherArticleForms(answer, translation){
+  var a = answer.trim().replace(/’/g, "'"), m;
+  if(FIXED_ARTICLE[a.toLowerCase()]) return [];
+  if((m = a.match(/^(le|la) (.+)$/i))) return [(m[1].toLowerCase()==="le" ? "un " : "une ")+m[2]];
+  if((m = a.match(/^l'(.+)$/i))){
+    var noun = m[1], head = noun.split(" ")[0].toLowerCase();
+    var art = ELIDED_GENDER[head]
+      || (/ж\.\s*р\./.test(translation||"") ? "une" : /м\.\s*р\./.test(translation||"") ? "un" : null);
+    return art ? [art+" "+noun] : [];
+  }
+  if((m = a.match(/^(un|une) (.+)$/i))){
+    if(/^[aeiouyàâäéèêëîïôöùûüœh]/i.test(m[2])) return ["l'"+m[2], "l’"+m[2]];
+    return [(m[1].toLowerCase()==="un" ? "le " : "la ")+m[2]];
+  }
+  return [];
+}
 function hintSeed(fullText){
   var base = stripParens(fullText);
   var first = base.split(",")[0].trim();
@@ -2229,6 +2261,10 @@ function attemptField(field, rawValue, clickedBtn){
   if(resolved[field]) return;
   var answer = fieldAnswer(current, field);
   var ok = acceptableSet(answer)[normalize(rawValue)] === true;
+  if(!ok && current.kind==="word" && !isGenderPair(current)){
+    var typed = normalize(rawValue).replace(/’/g, "'");
+    ok = otherArticleForms(answer, current.word[1]).some(function(f){ return normalize(f).replace(/’/g, "'")===typed; });
+  }
   var mode = currentBox()<=2 ? "choice" : "type";
 
   if(!ok){
