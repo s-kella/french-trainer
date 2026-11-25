@@ -22,6 +22,11 @@
   --accent-2:#b2792a;
   --success:#2f6b4f;
   --success-bg:#e3efe8;
+  --day-1:#f3dde2;
+  --day-2:#d4899a;
+  --day-3:#8e1636;
+  --day-ink:#201d1a;
+  --day-ink-strong:#ffffff;
   --danger:#a8342a;
   --danger-bg:#f7e6e3;
   --radius:14px;
@@ -41,6 +46,11 @@
     --accent-2:#d9a441;
     --success:#7fd3a6;
     --success-bg:#1c2b22;
+    --day-1:#3a2126;
+    --day-2:#8a3a4c;
+    --day-3:#d97985;
+    --day-ink:#ece7df;
+    --day-ink-strong:#1c0d0f;
     --danger:#e2857c;
     --danger-bg:#331f1c;
     --select-arrow:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%23a79e90" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>');
@@ -59,6 +69,11 @@
   --accent-2:#d9a441;
   --success:#7fd3a6;
   --success-bg:#1c2b22;
+  --day-1:#3a2126;
+  --day-2:#8a3a4c;
+  --day-3:#d97985;
+  --day-ink:#ece7df;
+  --day-ink-strong:#1c0d0f;
   --danger:#e2857c;
   --danger-bg:#331f1c;
   --select-arrow:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%23a79e90" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>');
@@ -429,6 +444,35 @@ button.deck-select{cursor:pointer;text-align:left;white-space:nowrap;overflow:hi
 .stat-row .due-today{color:var(--accent);font-weight:600;}
 footer.note{font-size:.76rem;color:var(--ink-muted);text-align:center;padding-top:4px;}
 
+/* ---- streak calendar ---- */
+.streak-btn{
+  display:flex;align-items:center;gap:5px;height:42px;padding:0 15px 0 13px;border-radius:999px;  /* same height as .icon-group: 34px button + 3px padding + 1px border, each side */
+  border:1px solid var(--border);background:var(--surface);color:var(--ink);font:inherit;font-size:.88rem;font-weight:700;cursor:pointer;flex:none;
+}
+.streak-btn:hover{border-color:var(--accent-2);}
+.streak-btn.off{color:var(--ink-muted);font-weight:500;}
+.streak-btn.off .flame{filter:grayscale(1);opacity:.6;}
+.streak-nums{display:flex;flex-wrap:wrap;gap:8px;}
+.streak-num{background:var(--surface-2);border-radius:999px;padding:5px 13px;display:flex;align-items:baseline;gap:6px;}
+.streak-num b{font-size:.95rem;font-weight:700;}
+.streak-num span{font-size:.8rem;color:var(--ink-muted);}
+.cal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.cal-head b{font-size:.98rem;}
+.cal-nav{width:30px;height:30px;border-radius:50%;border:1px solid var(--border);background:var(--surface);color:var(--ink);cursor:pointer;font-size:1rem;line-height:1;}
+.cal-nav:disabled{opacity:.3;cursor:default;}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;}
+.cal-dow{font-size:.68rem;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-muted);text-align:center;padding-bottom:2px;}
+.cal-day{aspect-ratio:1;max-width:100%;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.82rem;color:var(--ink-muted);border:1px solid var(--border);}
+.cal-day.empty{border:none;}
+.cal-day.future{opacity:.4;}
+.cal-day.l1{background:var(--day-1);border-color:var(--day-1);color:var(--day-ink);}
+.cal-day.l2{background:var(--day-2);border-color:var(--day-2);color:var(--day-ink);font-weight:600;}
+.cal-day.l3{background:var(--day-3);border-color:var(--day-3);color:var(--day-ink-strong);font-weight:700;}
+.cal-day.today{border:2px solid var(--ink);}
+.cal-legend{display:flex;flex-direction:column;gap:6px;font-size:.8rem;color:var(--ink-muted);}
+.cal-legend div{display:flex;align-items:center;gap:8px;}
+.cal-legend i{width:14px;height:14px;border-radius:50%;flex:none;}
+
 [hidden]{display:none!important;}
 </style>
 
@@ -448,6 +492,7 @@ footer.note{font-size:.76rem;color:var(--ink-muted);text-align:center;padding-to
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5"/><circle cx="12" cy="16.3" r="0.6" fill="currentColor" stroke="none"/></svg>
         </button>
       </div>
+      <button type="button" class="streak-btn off" id="streakBtn" title="Дни занятий" aria-label="Дни занятий"><span class="flame">🔥</span><span id="streakCount">0</span></button>
       <button class="iconbtn mobile-toggle" id="mobileToggleBtn" title="Показать панель" aria-label="Показать панель">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 9l6 6 6-6"/></svg>
       </button>
@@ -476,6 +521,28 @@ footer.note{font-size:.76rem;color:var(--ink-muted);text-align:center;padding-to
     <h2 id="statsTitle">Статистика по словам</h2>
     <div class="stats" id="statsSummary"></div>
     <div class="stats-list" id="statsTable"></div>
+  </div>
+</div>
+
+<div class="overlay" id="streakOverlay" hidden>
+  <div class="modal">
+    <button type="button" class="modal-close" id="closeStreakBtn" title="Закрыть">✕</button>
+    <h2>Дни занятий</h2>
+    <div class="streak-nums">
+      <div class="streak-num"><b id="streakNow">0</b><span id="streakNowLabel">дней подряд</span></div>
+      <div class="streak-num"><b id="streakBest">0</b><span id="streakBestLabel">рекорд</span></div>
+    </div>
+    <div class="cal-head">
+      <button type="button" class="cal-nav" id="calPrev" aria-label="Предыдущий месяц">‹</button>
+      <b id="calTitle"></b>
+      <button type="button" class="cal-nav" id="calNext" aria-label="Следующий месяц">›</button>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+    <div class="cal-legend">
+      <div><i style="background:var(--day-1)"></i>занималась</div>
+      <div><i style="background:var(--day-2)"></i>прошла все слова</div>
+      <div><i style="background:var(--day-3)"></i>прошла все слова + ошибки</div>
+    </div>
   </div>
 </div>
 
@@ -1595,6 +1662,7 @@ function markErrorReviewed(entry){
   var reviewPatch = {daily:{date: state.daily.date, reviewedErrors:{}}};
   reviewPatch.daily.reviewedErrors[errKey] = true;
   patchState(reviewPatch);
+  recordDay();
   updateProgressBar();
 }
 function startErrorReview(){
@@ -2423,6 +2491,7 @@ function finishWordRound(){
     dailyPatch.daily.words[key] = true;
     if(clean){ dailyPatch.daily.cleanWords = {}; dailyPatch.daily.cleanWords[key] = true; }
     patchState(dailyPatch);
+    recordDay();
   }
   updateProgressBar();
   renderStats();
@@ -2880,6 +2949,98 @@ var statsOverlay = document.getElementById("statsOverlay");
 document.getElementById("closeStatsBtn").onclick = function(){ statsOverlay.hidden = true; };
 statsOverlay.addEventListener("click", function(e){ if(e.target===statsOverlay) statsOverlay.hidden = true; });
 
+// ---- streak tracker ----
+// state.history = {"YYYY-MM-DD": 1|2|3}, one entry per trainer day (the day
+// rolls over at 3 a.m., see todayStr): 1 = answered at least one word,
+// 2 = nothing left due across every enabled deck, 3 = that plus every one
+// of the day's mistakes cleared in the error review. A day's level only
+// ever goes up, so later activity can't erase what was reached.
+function dayLevelNow(){
+  var d = state.daily;
+  if(!d || d.date!==todayStr() || !Object.keys(d.words).length) return 0;
+  var t = d.date, left = 0;
+  enabledDeckIds().forEach(function(deckId){
+    state.decks[deckId].words.forEach(function(w){
+      var key = deckProgKey(deckId, wordKey(w[0]));
+      var p = state.progress[key];
+      if(p && p.due<=t && !d.words[key]) left++;
+    });
+  });
+  if(left) return 1;
+  var errorsLeft = Object.keys(d.words).some(function(k){ return !d.cleanWords[k] && !d.reviewedErrors[k]; });
+  return errorsLeft ? 2 : 3;
+}
+function recordDay(){
+  if(!state || !state.daily) return;
+  if(!state.history) state.history = {};
+  var day = state.daily.date, lvl = dayLevelNow();
+  if(lvl > (state.history[day]||0)){
+    state.history[day] = lvl;
+    var patch = {history:{}}; patch.history[day] = lvl;
+    patchState(patch);
+  }
+  updateStreakBtn();
+}
+function streakCounts(){
+  var h = state.history || {}, today = todayStr();
+  // the current run is still alive while today is unstarted: count from yesterday
+  var cur = 0, d = h[today] ? today : addDays(today, -1);
+  while(h[d]){ cur++; d = addDays(d, -1); }
+  var best = 0, run = 0, prev = null;
+  Object.keys(h).filter(function(k){ return h[k]; }).sort().forEach(function(k){
+    run = (prev && addDays(prev, 1)===k) ? run+1 : 1;
+    if(run>best) best = run;
+    prev = k;
+  });
+  return {cur: cur, best: Math.max(best, cur), today: !!h[today]};
+}
+function updateStreakBtn(){
+  if(!state) return;
+  var c = streakCounts();
+  document.getElementById("streakCount").textContent = c.cur;
+  document.getElementById("streakBtn").classList.toggle("off", !c.today);
+}
+var streakOverlay = document.getElementById("streakOverlay");
+var calMonth = null; // "YYYY-MM" being shown
+var MONTHS_RU = ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
+function renderCalendar(){
+  var c = streakCounts();
+  document.getElementById("streakNow").textContent = c.cur;
+  document.getElementById("streakNowLabel").textContent = pluralRu(c.cur, ["день подряд","дня подряд","дней подряд"]);
+  document.getElementById("streakBest").textContent = c.best;
+  document.getElementById("streakBestLabel").textContent = "рекорд";
+  var h = state.history || {}, today = todayStr();
+  var y = Number(calMonth.slice(0,4)), m = Number(calMonth.slice(5,7));
+  document.getElementById("calTitle").textContent = MONTHS_RU[m-1]+" "+y;
+  var first = new Date(y, m-1, 1), days = new Date(y, m, 0).getDate();
+  var lead = (first.getDay()+6)%7; // Monday-first
+  var html = ["Пн","Вт","Ср","Чт","Пт","Сб","Вс"].map(function(d){ return '<div class="cal-dow">'+d+'</div>'; }).join("");
+  for(var i=0;i<lead;i++) html += '<div class="cal-day empty"></div>';
+  for(var dd=1; dd<=days; dd++){
+    var key = calMonth+"-"+String(dd).padStart(2,"0");
+    var cls = "cal-day"+(h[key] ? " l"+h[key] : "")+(key===today ? " today" : "")+(key>today ? " future" : "");
+    html += '<div class="'+cls+'">'+dd+'</div>';
+  }
+  document.getElementById("calGrid").innerHTML = html;
+  document.getElementById("calNext").disabled = calMonth >= today.slice(0,7);
+}
+function shiftMonth(n){
+  var y = Number(calMonth.slice(0,4)), m = Number(calMonth.slice(5,7)) - 1 + n;
+  var d = new Date(y, m, 1);
+  calMonth = d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
+  renderCalendar();
+}
+document.getElementById("streakBtn").onclick = function(){
+  if(!state) return;
+  calMonth = todayStr().slice(0,7);
+  renderCalendar();
+  streakOverlay.hidden = false;
+};
+document.getElementById("calPrev").onclick = function(){ shiftMonth(-1); };
+document.getElementById("calNext").onclick = function(){ shiftMonth(1); };
+document.getElementById("closeStreakBtn").onclick = function(){ streakOverlay.hidden = true; };
+streakOverlay.addEventListener("click", function(e){ if(e.target===streakOverlay) streakOverlay.hidden = true; });
+
 // ---- deck catalog modal ----
 var catalogOverlay = document.getElementById("catalogOverlay");
 function renderCatalogList(){
@@ -3090,6 +3251,7 @@ loadStateAsync().then(function(loaded){
   state = loaded;
   populateDeckModeSelect();
   startSession();
+  recordDay();
 });
 })();
 </script>
