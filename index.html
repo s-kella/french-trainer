@@ -2281,16 +2281,53 @@ function isMobileLayout(){ return window.matchMedia("(max-width:480px)").matches
 function focusField(el){
   if(!el) return;
   if(isMobileLayout()){
-    el.focus();
-    // "center" measures against the full layout viewport, which doesn't
-    // know the on-screen keyboard is about to cover its bottom half — that
-    // centered the field too low once the keyboard actually opened.
-    // "nearest" only scrolls the minimum needed to bring it into view at
-    // all, so it doesn't fight the keyboard's own resize.
-    setTimeout(function(){ el.scrollIntoView({block:"nearest", behavior:"smooth"}); }, 50);
+    el.focus({preventScroll:true});
+    // scrollIntoView on just the input box ("nearest") only guarantees the
+    // input itself is visible — with several stacked fields (conjug-grid:
+    // je/tu/il/nous/vous/elles) the field's own label above it (its
+    // pronoun, "nous") can still end up pushed off the top edge, since the
+    // label sits outside the scrolled element. Scroll the whole .field
+    // block (label + input) into what's left above the keyboard instead.
+    // iOS Safari's keyboard-open resize is unreliable in timing — it can
+    // fire once, several times as the keyboard animates, or not at all if
+    // the keyboard was already open from the previous field (no height
+    // change to report) — so recompute on every resize it sends, and also
+    // keep nudging on a fixed schedule regardless, so a fallback still
+    // runs even if the keyboard never changes height. Repeated calls are
+    // cheap (same calc + a smooth scroll) and self-correct as the real
+    // height settles.
+    // (Named scrollFieldIntoView, not revealField: a same-named
+    // revealField(field) already exists below for the "show answer" hint
+    // button — reusing that name here once silently broke this entirely,
+    // since JS keeps only the later declaration when two functions share
+    // a name, so every call here ran the hint logic instead with a DOM
+    // element where it expected a field-name string. Never rename this
+    // back to revealField.)
+    var stop = false;
+    [60, 150, 300, 450, 650, 900].forEach(function(ms){
+      setTimeout(function(){ if(!stop) scrollFieldIntoView(el); }, ms);
+    });
+    if(window.visualViewport){
+      var onResize = function(){ if(!stop) scrollFieldIntoView(el); };
+      window.visualViewport.addEventListener("resize", onResize);
+      setTimeout(function(){ stop = true; window.visualViewport.removeEventListener("resize", onResize); }, 1000);
+    }
   } else {
     el.focus({preventScroll:true});
   }
+}
+
+function scrollFieldIntoView(el){
+  var block = el.closest(".field") || el;
+  var vv = window.visualViewport;
+  var visH = vv ? vv.height : window.innerHeight;
+  var y = window.scrollY, m = 12;
+  var r = block.getBoundingClientRect();
+  var cardTop = cardArea.getBoundingClientRect().top + y;
+  var lo = r.bottom + y + m - visH;   // least scroll that shows the field's bottom
+  var hi = r.top + y - m;             // most scroll that still shows its label
+  var target = Math.min(Math.max(cardTop - m, lo), hi);
+  window.scrollTo({top: Math.max(0, target), behavior: "smooth"});
 }
 
 function focusOtherField(field){
