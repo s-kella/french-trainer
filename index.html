@@ -2288,13 +2288,26 @@ function focusField(el){
     // keyboard has opened, scroll so the whole field block (label + input)
     // sits in what's left above the keyboard, and keep the question in view
     // too whenever it still fits.
-    var done = false;
-    var go = function(){ if(done) return; done = true; revealField(el); };
-    if(window.visualViewport) window.visualViewport.addEventListener("resize", function h(){
-      window.visualViewport.removeEventListener("resize", h);
-      setTimeout(go, 60);
+    // iOS Safari's keyboard-open resize is unreliable in timing — it can
+    // fire once, several times as the keyboard animates, or not at all if
+    // the keyboard was already open from the previous field (no height
+    // change to report) — so a single "first signal wins, then stop"
+    // calculation sometimes landed on a mid-animation height, or never
+    // fired at all and left the page exactly where it was (the bug this
+    // replaced: "page doesn't move at all"). Instead, recompute on every
+    // resize the keyboard sends, and also keep nudging on a fixed
+    // schedule regardless, so the fallback still runs even if the
+    // keyboard never changes height. Repeated calls are cheap (same calc
+    // + a smooth scroll) and self-correct as the real height settles.
+    var stop = false;
+    [60, 150, 300, 450, 650, 900].forEach(function(ms){
+      setTimeout(function(){ if(!stop) revealField(el); }, ms);
     });
-    setTimeout(go, 400);
+    if(window.visualViewport){
+      var onResize = function(){ if(!stop) revealField(el); };
+      window.visualViewport.addEventListener("resize", onResize);
+      setTimeout(function(){ stop = true; window.visualViewport.removeEventListener("resize", onResize); }, 1000);
+    }
   } else {
     el.focus({preventScroll:true});
   }
