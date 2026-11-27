@@ -2281,49 +2281,16 @@ function isMobileLayout(){ return window.matchMedia("(max-width:480px)").matches
 function focusField(el){
   if(!el) return;
   if(isMobileLayout()){
-    el.focus({preventScroll:true});
-    // The browser's own focus scroll (and the old scrollIntoView "nearest")
-    // only cared about the input box, so a 3-line question or the field's
-    // label ("nous") ended up above the screen edge. Instead, once the
-    // keyboard has opened, scroll so the whole field block (label + input)
-    // sits in what's left above the keyboard, and keep the question in view
-    // too whenever it still fits.
-    // iOS Safari's keyboard-open resize is unreliable in timing — it can
-    // fire once, several times as the keyboard animates, or not at all if
-    // the keyboard was already open from the previous field (no height
-    // change to report) — so a single "first signal wins, then stop"
-    // calculation sometimes landed on a mid-animation height, or never
-    // fired at all and left the page exactly where it was (the bug this
-    // replaced: "page doesn't move at all"). Instead, recompute on every
-    // resize the keyboard sends, and also keep nudging on a fixed
-    // schedule regardless, so the fallback still runs even if the
-    // keyboard never changes height. Repeated calls are cheap (same calc
-    // + a smooth scroll) and self-correct as the real height settles.
-    var stop = false;
-    [60, 150, 300, 450, 650, 900].forEach(function(ms){
-      setTimeout(function(){ if(!stop) revealField(el); }, ms);
-    });
-    if(window.visualViewport){
-      var onResize = function(){ if(!stop) revealField(el); };
-      window.visualViewport.addEventListener("resize", onResize);
-      setTimeout(function(){ stop = true; window.visualViewport.removeEventListener("resize", onResize); }, 1000);
-    }
+    el.focus();
+    // "center" measures against the full layout viewport, which doesn't
+    // know the on-screen keyboard is about to cover its bottom half — that
+    // centered the field too low once the keyboard actually opened.
+    // "nearest" only scrolls the minimum needed to bring it into view at
+    // all, so it doesn't fight the keyboard's own resize.
+    setTimeout(function(){ el.scrollIntoView({block:"nearest", behavior:"smooth"}); }, 50);
   } else {
     el.focus({preventScroll:true});
   }
-}
-
-function revealField(el){
-  var block = el.closest(".field") || el;
-  var vv = window.visualViewport;
-  var visH = vv ? vv.height : window.innerHeight;
-  var y = window.scrollY, m = 12;
-  var r = block.getBoundingClientRect();
-  var cardTop = cardArea.getBoundingClientRect().top + y;
-  var lo = r.bottom + y + m - visH;   // least scroll that shows the field's bottom
-  var hi = r.top + y - m;             // most scroll that still shows its label
-  var target = Math.min(Math.max(cardTop - m, lo), hi);
-  window.scrollTo({top: Math.max(0, target), behavior: "smooth"});
 }
 
 function focusOtherField(field){
