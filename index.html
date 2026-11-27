@@ -2288,14 +2288,6 @@ function focusField(el){
     // pronoun, "nous") can still end up pushed off the top edge, since the
     // label sits outside the scrolled element. Scroll the whole .field
     // block (label + input) into what's left above the keyboard instead.
-    // iOS Safari's keyboard-open resize is unreliable in timing — it can
-    // fire once, several times as the keyboard animates, or not at all if
-    // the keyboard was already open from the previous field (no height
-    // change to report) — so recompute on every resize it sends, and also
-    // keep nudging on a fixed schedule regardless, so a fallback still
-    // runs even if the keyboard never changes height. Repeated calls are
-    // cheap (same calc + a smooth scroll) and self-correct as the real
-    // height settles.
     // (Named scrollFieldIntoView, not revealField: a same-named
     // revealField(field) already exists below for the "show answer" hint
     // button — reusing that name here once silently broke this entirely,
@@ -2303,14 +2295,26 @@ function focusField(el){
     // a name, so every call here ran the hint logic instead with a DOM
     // element where it expected a field-name string. Never rename this
     // back to revealField.)
-    var stop = false;
-    [60, 150, 300, 450, 650, 900].forEach(function(ms){
-      setTimeout(function(){ if(!stop) scrollFieldIntoView(el); }, ms);
-    });
+    // iOS Safari's keyboard-open resize is unreliable in timing — it can
+    // fire once, several times as the keyboard animates, or not at all if
+    // the keyboard was already open from the previous field (no height
+    // change to report). Calling scrollTo on every such signal (as this
+    // used to) fires several overlapping smooth-scroll animations toward
+    // slightly different targets as the height settles, which looks
+    // jerky rather than smooth. Debounce instead: wait for the resizing
+    // to go quiet, then scroll exactly once; the fixed fallback only
+    // fires if no resize event ever arrives at all.
+    var timer = null;
+    var run = function(){ scrollFieldIntoView(el); };
+    var schedule = function(delay){
+      if(timer) clearTimeout(timer);
+      timer = setTimeout(run, delay);
+    };
+    schedule(350);
     if(window.visualViewport){
-      var onResize = function(){ if(!stop) scrollFieldIntoView(el); };
+      var onResize = function(){ schedule(120); };
       window.visualViewport.addEventListener("resize", onResize);
-      setTimeout(function(){ stop = true; window.visualViewport.removeEventListener("resize", onResize); }, 1000);
+      setTimeout(function(){ window.visualViewport.removeEventListener("resize", onResize); }, 1200);
     }
   } else {
     el.focus({preventScroll:true});
