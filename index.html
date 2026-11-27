@@ -2320,7 +2320,15 @@ function focusField(el){
 function scrollFieldIntoView(el){
   var block = el.closest(".field") || el;
   var vv = window.visualViewport;
-  var visH = vv ? vv.height : window.innerHeight;
+  // iOS Safari's keyboard accessory bar (the prev/next/done row above the
+  // keyboard itself, visible whenever a text input is focused) isn't
+  // subtracted from visualViewport.height — so a field whose bottom lines
+  // up with the top of the visible viewport still ends up with its input
+  // half-covered by that bar. Reserve extra room for it whenever a
+  // keyboard is actually up (vv present and shorter than the layout
+  // viewport); harmless no-op on desktop/when no keyboard is open.
+  var accessoryBar = (vv && vv.height < window.innerHeight) ? 56 : 0;
+  var visH = (vv ? vv.height : window.innerHeight) - accessoryBar;
   var y = window.scrollY, m = 12;
   var r = block.getBoundingClientRect();
   var cardTop = cardArea.getBoundingClientRect().top + y;
