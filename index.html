@@ -312,9 +312,25 @@ button.deck-select{cursor:pointer;text-align:left;white-space:nowrap;overflow:hi
 .match-form{font-weight:500;}
 
 .type-row{display:flex;gap:6px;align-items:center;}
+.type-row-tag{display:none;}
+@media (max-width:480px){
+  .type-row-tag{
+    display:flex;flex:none;align-items:center;
+    font-size:.68rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+    color:var(--ink-muted);
+  }
+  .field-label-text-dup{display:none;}
+}
 .type-input{
   flex:1;min-width:0;padding:10px 12px;border-radius:9px;border:1.5px solid var(--border);
   background:var(--surface);color:var(--ink);font:inherit;font-size:1rem;
+  /* The browser's own "scroll the focused field above the keyboard" only
+     guarantees the input itself ends up on screen — not the pronoun label
+     sitting right above it inside the same .field. scroll-margin-top asks
+     it to also keep this much room above the input when doing that, so the
+     label scrolls into view along with it instead of landing right at the
+     very top edge, cropped. */
+  scroll-margin-top:56px;
 }
 .type-input:focus{outline:none;border-color:var(--accent-2);}
 .type-input.correct{border-color:var(--success);background:var(--success-bg);}
@@ -917,6 +933,7 @@ DEFAULT_DECKS["comparatifs-chaines"].words = DEFAULT_DECKS["comparatifs-chaines"
 DEFAULT_DECKS["comparatifs-ch"] = {"public": true, "noSync": true, "kind": "cloze", "name": "Сравнительные степени часть 2", "speakAnswerOnly": true, "translationInPrompt": true, "words": [["Il est ___", "bon", ["bien", "mauvais", "bonne"], "он хороший (прил., м.р.)"], ["Cette raison est ___", "bonne", ["bien", "mauvaise", "bon"], "это хорошая причина (прил., ж.р.)"], ["Ces résultats sont ___", "bons", ["bien", "mauvais", "bonnes"], "эти результаты хорошие (прил., м.р. мн.ч.)"], ["Il travaille ___", "bien", ["bon", "mauvais", "mal"], "он хорошо работает (нареч.)"], ["Elle chante ___", "bien", ["bonne", "mauvaise", "mal"], "она хорошо поёт (нареч.)"], ["Ce film est ___", "mauvais", ["mal", "bon", "mauvaise"], "этот фильм плохой (прил., м.р.)"], ["Ces films sont ___", "mauvais", ["mal", "bons", "mauvaises"], "эти фильмы плохие (прил., м.р. мн.ч. — форма как в ед.ч.)"], ["Cette idée est ___", "mauvaise", ["mal", "bonne", "mauvais"], "эта идея плохая (прил., ж.р.)"], ["Ces lois sont ___", "mauvaises", ["mal", "bonnes", "mauvais"], "эти законы плохие (прил., ж.р. мн.ч.)"], ["Il conduit ___", "mal", ["mauvais", "bon", "bien"], "он плохо водит (нареч.)"], ["Il agit ___", "mal", ["mauvais", "bon", "bien"], "он поступает плохо (нареч.)"], ["Ce vin est ___ que l'autre", "meilleur", ["mieux", "meilleure", "plus mauvais"], "это вино лучше другого (прил., м.р., сравнит.)"], ["Léa est ___ au tennis que Tom", "meilleure", ["mieux", "meilleur", "plus mauvaise"], "Леа лучше в теннисе, чем Том (прил., ж.р., сравнит.)"], ["Ces moyens sont ___ que les autres", "meilleurs", ["meilleures", "plus mauvais", "mieux"], "эти способы лучше остальных (прил., м.р. мн.ч., сравнит.)"], ["Ces pommes sont ___ que les autres", "meilleures", ["meilleurs", "plus mauvaises", "mieux"], "эти яблоки лучше других (прил., ж.р. мн.ч., сравнит.)"], ["Tom est ___ au tennis que Léa", "plus mauvais", ["plus mal", "plus mauvaise", "meilleur"], "Том хуже в теннисе, чем Леа (прил., м.р., сравнит.)"], ["Cette suite est ___ que le premier film", "plus mauvaise", ["plus mal", "plus mauvais", "meilleure"], "это продолжение хуже первого фильма (прил., ж.р., сравнит.)"], ["Ces raisons sont ___ que les tiennes", "plus mauvaises", ["plus mal", "plus mauvais", "meilleures"], "эти причины хуже твоих (прил., ж.р. мн.ч., сравнит.)"], ["Je travaille ___ que Julienne", "mieux", ["meilleur", "plus mal", "meilleure"], "я работаю лучше Юлианны (нареч., сравнит.)"], ["Julienne travaille ___ que moi", "plus mal", ["plus mauvais", "mieux", "plus mauvaise"], "Юлианна работает хуже меня (нареч., сравнит.)"]]};
 DEFAULT_DECKS["deck-mvzbzfce"] = {"public": true, "noSync": true, "kind": "word", "name": "Полезные слова", "words": [["un brouillon", "черновик"], ["célibataire", "холостой / незамужняя"], ["divorcé", "разведённый / разведённая", "divorcée"], ["en concubinage", "в гражданском браке (сожительство, без регистрации)"], ["marié", "женат / замужем", "mariée"], ["pacsé", "в официальном гражданском партнёрстве", "pacsée"], ["veuf", "вдовец / вдова (прил)", "veuve"], ["une fois", "один раз"], ["le temps", "время / погода"], ["une raison", "причина"], ["un monsieur", "господин"], ["un an", "год"], ["cette année", "в этом году"], ["tenir", "держать"], ["porter", "носить"], ["montrer", "показывать"], ["la fin", "конец"], ["penser", "думать"], ["une partie", "часть"], ["faire partie de", "быть частью, входить в состав"], ["suivre", "следовать"], ["le cas", "случай"], ["compter", "считать"], ["le fait", "факт"], ["remettre", "передать, вручить"], ["remettre à plus tard", "отложить на потом"], ["permettre", "разрешать"], ["occuper", "занимать"], ["devenir", "становиться"], ["un effet", "эффект"], ["un mois", "месяц"], ["sembler", "казаться"], ["un moyen", "средство, способ"], ["la vue", "вид"], ["laisser", "оставлять, позволять (let)"], ["rappeler", "напоминать"], ["agir", "действовать"], ["plusieurs", "несколько"], ["reconnaître", "узнавать, признавать"], ["une idée", "идея"], ["surtout", "особенно"], ["le sens", "смысл"], ["selon", "согласно"], ["retrouver", "находить потерянное"], ["se voir", "видеться"], ["la façon", "способ"], ["expliquer", "объяснять"], ["lorsque", "когда"], ["ensuite", "затем"], ["la guerre", "война"], ["la loi", "закон"], ["réussir", "удаваться"], ["souvent", "часто"], ["un coup", "удар"], ["l'or", "золото"], ["une part", "доля, порция"], ["prendre part à", "принимать участие"], ["pour ma part", "что касается меня"], ["la suite", "продолжение, то что идёт дальше"], ["encore", "ещё, снова"], ["vraiment", "правда (наречие)"], ["sûr", "уверенный / уверенная", "sûre"], ["bien sûr", "конечно"], ["un peu", "немного"], ["trop", "слишком"], ["avoir besoin de", "нуждаться"], ["juste", "просто, только"], ["avoir peur", "бояться"], ["sentir", "чувствовать; пахнуть"], ["se sentir", "чувствовать себя"], ["ouais", "ага, да"], ["rendre", "возвращать (что-то)"], ["rendre visite", "навещать"], ["la main", "кисть руки"], ["vite", "быстро"], ["avoir l'air", "выглядеть (напр. уставшей)"], ["moins", "менее"], ["au moins", "по крайней мере"], ["les yeux", "глаза"], ["tomber", "падать"], ["assez", "достаточно"], ["un truc", "штука, штуковина"], ["envoyer", "отправлять"], ["garder", "хранить, присматривать"], ["un type", "тип, парень"], ["un mec", "парень, мужик"], ["s'asseoir", "садиться"], ["fou", "сумасшедший / сумасшедшая", "folle"], ["se souvenir de", "помнить, вспоминать"], ["prêt", "готовый / готовая", "prête"], ["je t'en prie", "пожалуйста (в ответ на спасибо)"], ["putain", "чёрт, блин"], ["longtemps", "долго, давно"], ["un gars", "парень"], ["à côté de", "рядом с"], ["vieux", "старый / старая", "vieille"], ["seulement", "только / only"], ["gros", "толстый / толстая, большой / большая", "grosse"], ["enfin", "наконец"], ["là-bas", "там"], ["le train", "поезд"], ["manquer", "не хватать"], ["tu me manques", "я скучаю по тебе"], ["raconter", "рассказывать"], ["le corps", "тело"], ["loin", "далеко"], ["sauver", "спасать"], ["le cœur", "сердце"], ["avant", "раньше"], ["à cause de", "из-за"], ["un endroit", "место"], ["le pied", "нога (ступня)"], ["à pied", "пешком"], ["bouger", "двигаться"], ["plutôt", "довольно (напр. высокий)"], ["vendre", "продавать"], ["cacher", "прятать"], ["le boulot", "работа"], ["pleurer", "плакать"], ["mentir", "врать"], ["presque", "почти"], ["dehors", "снаружи, на улице"], ["un verre", "стакан, бокал"], ["l'aide", "помощь"], ["d'abord", "сначала"], ["le niveau", "уровень"], ["courant", "fluent", "courante"]]};
 DEFAULT_DECKS["magasin-ch"] = {"public": true, "kind": "word", "name": "Магазин", "words": [["le prix", "цена"], ["la caisse", "касса"], ["le rayon", "отдел / полка с товарами"], ["l'étiquette", "ценник"], ["le produit", "товар"], ["l'article", "товар, позиция"], ["la réduction", "скидка"], ["la promotion", "акция"], ["le ticket de caisse", "чек"], ["une erreur", "ошибка"], ["annuler", "отменить"], ["retirer", "убрать"], ["vérifier", "проверить"], ["rembourser", "вернуть деньги"], ["corriger", "исправить"], ["scanner", "сканировать"]]};
+DEFAULT_DECKS["mairie-ch"] = {"kind": "word", "name": "Мэрия", "words": [["le dossier", "пакет документов, досье"], ["déposer", "подать (документы)"], ["complet", "полный / полная", "complète"], ["la demande", "заявление, запрос"], ["le justificatif", "подтверждающий документ"], ["l'attestation d'accueil", "приглашение (для визита)"], ["fournir", "предоставить"], ["récupérer", "забрать, получить обратно"], ["disponible", "доступный, в наличии"], ["le logement", "жильё"], ["le loyer", "арендная плата"], ["le bail", "договор аренды"], ["le propriétaire", "владелец, арендодатель"], ["déménager", "переезжать"], ["la superficie", "площадь (квартиры)"], ["le séjour", "пребывание"], ["l'assurance", "страховка"], ["prendre en charge", "взять расходы на себя"], ["les impôts", "налоги"], ["le bulletin de salaire", "расчётный листок"], ["signer", "подписать"], ["la date d'arrivée", "дата приезда"], ["la date de départ", "дата отъезда"], ["la durée", "продолжительность, срок"]]};
 
 
 var INTERVALS = {1:0,2:1,3:3,4:7,5:16};
@@ -1286,7 +1303,7 @@ var FIXED_ARTICLE = {};
 // form when the gender is known — from this list or an "м.р."/"ж.р." note
 // in the translation. Otherwise it stays strict rather than accept
 // "un autoroute".
-var ELIDED_GENDER = {"autoroute":"une", "idée":"une", "effet":"un", "endroit":"un", "aide":"une", "or":"un"};
+var ELIDED_GENDER = {"autoroute":"une", "idée":"une", "effet":"un", "endroit":"un", "aide":"une", "or":"un", "assurance":"une", "attestation":"une"};
 function otherArticleForms(answer, translation){
   var a = answer.trim().replace(/’/g, "'"), m;
   if(FIXED_ARTICLE[a.toLowerCase()]) return [];
@@ -1893,8 +1910,14 @@ function fieldBlock(entry, field){
   var label = fieldLabel(entry, field);
   var needsAccent = mode==="type" && answerIsFrench(entry, field) && (deckLang(entry).accentChars||[]).length>0;
   var tr = conjugTranslation(entry, field);
+  // The pronoun also gets repeated right next to the input (see the
+  // type-row-tag below), since that's the part the browser's keyboard-
+  // avoidance scroll actually guarantees stays visible. Showing it twice
+  // reads oddly on a phone, so this copy hides there — leaving only the
+  // field-actions buttons ("?", eye, é) on the label row at that width.
+  var dupesInline = mode==="type" && entry.kind==="conjug";
   var html = '<div class="field" data-field="'+field+'">'+
-    '<div class="field-label"><span>'+label+'</span>'+
+    '<div class="field-label"><span'+(dupesInline?' class="field-label-text-dup"':'')+'>'+label+'</span>'+
       (tr ? '<span class="conjug-tr">'+tr+'</span>' : '')+
       '<span class="field-actions">'+
       '<button type="button" class="hintbtn" data-field="'+field+'" title="Подсказка (без балла)">?</button>'+
@@ -1910,6 +1933,14 @@ function fieldBlock(entry, field){
     html += '</div>';
   } else {
     html += '<div class="type-row">'+
+        // On a phone, focusing this input scrolls just enough of the page
+        // to show the input itself — the field-label above (the pronoun,
+        // e.g. "ELLE") can still end up cropped off the top edge. This tag
+        // repeats it right next to the input, which the browser's scroll
+        // does guarantee stays visible, so the pronoun is never lost even
+        // when the label above it is. Hidden above 480px, where there's no
+        // keyboard to crop anything in the first place.
+        (entry.kind==="conjug" ? '<span class="type-row-tag">'+label+'</span>' : '')+
         '<input class="type-input" id="input-'+field+'" data-field="'+field+'" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Введи и нажми Enter">'+
       '</div>'+
       '<span class="reveal-label" data-reveal="'+field+'" hidden></span>'+
@@ -2274,72 +2305,21 @@ function renderCard(){
 
 // On a phone the on-screen keyboard covers the bottom of the viewport, so
 // a field that's focused without scrolling can end up hidden underneath
-// it. Desktop keeps the old preventScroll:true (no keyboard, no reason to
-// ever move the page), mobile instead focuses and then scrolls the field
-// to the middle of whatever's left above the keyboard.
+// it. Two things were tried here and ruled out on-device: moving the page
+// via window.scrollTo/scrollIntoView (this artifact's sandbox silently no-ops
+// any script-driven scroll — scrollY stays put even though the document has
+// real room to scroll), and pinning the field itself to the top of the
+// screen via CSS position:fixed (it doesn't travel with the page, so manually
+// scrolling past it leaves it floating on top of whatever scrolled underneath).
+// What actually works: the browser's OWN native behavior of scrolling a
+// focused field above the keyboard — which preventScroll:true (used here on
+// every earlier version, including the pre-pin original) was silently
+// switching off the whole time. Letting it run is enough; nothing else here
+// needs to touch scroll position at all.
 function isMobileLayout(){ return window.matchMedia("(max-width:480px)").matches; }
 function focusField(el){
   if(!el) return;
-  if(isMobileLayout()){
-    el.focus({preventScroll:true});
-    // scrollIntoView on just the input box ("nearest") only guarantees the
-    // input itself is visible — with several stacked fields (conjug-grid:
-    // je/tu/il/nous/vous/elles) the field's own label above it (its
-    // pronoun, "nous") can still end up pushed off the top edge, since the
-    // label sits outside the scrolled element. Scroll the whole .field
-    // block (label + input) into what's left above the keyboard instead.
-    // (Named scrollFieldIntoView, not revealField: a same-named
-    // revealField(field) already exists below for the "show answer" hint
-    // button — reusing that name here once silently broke this entirely,
-    // since JS keeps only the later declaration when two functions share
-    // a name, so every call here ran the hint logic instead with a DOM
-    // element where it expected a field-name string. Never rename this
-    // back to revealField.)
-    // iOS Safari's keyboard-open resize is unreliable in timing — it can
-    // fire once, several times as the keyboard animates, or not at all if
-    // the keyboard was already open from the previous field (no height
-    // change to report). Calling scrollTo on every such signal (as this
-    // used to) fires several overlapping smooth-scroll animations toward
-    // slightly different targets as the height settles, which looks
-    // jerky rather than smooth. Debounce instead: wait for the resizing
-    // to go quiet, then scroll exactly once; the fixed fallback only
-    // fires if no resize event ever arrives at all.
-    var timer = null;
-    var run = function(){ scrollFieldIntoView(el); };
-    var schedule = function(delay){
-      if(timer) clearTimeout(timer);
-      timer = setTimeout(run, delay);
-    };
-    schedule(350);
-    if(window.visualViewport){
-      var onResize = function(){ schedule(120); };
-      window.visualViewport.addEventListener("resize", onResize);
-      setTimeout(function(){ window.visualViewport.removeEventListener("resize", onResize); }, 1200);
-    }
-  } else {
-    el.focus({preventScroll:true});
-  }
-}
-
-function scrollFieldIntoView(el){
-  var block = el.closest(".field") || el;
-  var vv = window.visualViewport;
-  // iOS Safari's keyboard accessory bar (the prev/next/done row above the
-  // keyboard itself, visible whenever a text input is focused) isn't
-  // subtracted from visualViewport.height — so a field whose bottom lines
-  // up with the top of the visible viewport still ends up with its input
-  // half-covered by that bar. Reserve extra room for it whenever a
-  // keyboard is actually up (vv present and shorter than the layout
-  // viewport); harmless no-op on desktop/when no keyboard is open.
-  var accessoryBar = (vv && vv.height < window.innerHeight) ? 56 : 0;
-  var visH = (vv ? vv.height : window.innerHeight) - accessoryBar;
-  var y = window.scrollY, m = 12;
-  var r = block.getBoundingClientRect();
-  var cardTop = cardArea.getBoundingClientRect().top + y;
-  var lo = r.bottom + y + m - visH;   // least scroll that shows the field's bottom
-  var hi = r.top + y - m;             // most scroll that still shows its label
-  var target = Math.min(Math.max(cardTop - m, lo), hi);
-  window.scrollTo({top: Math.max(0, target), behavior: "smooth"});
+  el.focus(isMobileLayout() ? undefined : {preventScroll:true});
 }
 
 function focusOtherField(field){
