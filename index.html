@@ -33,6 +33,17 @@
   --select-arrow:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%236b6459" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>');
   color-scheme: light;
 }
+/* Hungarian mode (data-lang="hu" on the root, set by the FR/HU switch):
+   green instead of bordeaux, so it's obvious at a glance which language
+   is being trained. Only the accent and the calendar shades change. */
+:root[data-lang="hu"]{
+  --accent:#3f6e3a;
+  --accent-ink:#ffffff;
+  --day-1:#dde9d8;
+  --day-2:#8db585;
+  --day-3:#3f6e3a;
+  --day-ink-strong:#ffffff;
+}
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --bg:#181613;
@@ -78,6 +89,24 @@
   --danger-bg:#331f1c;
   --select-arrow:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%23a79e90" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>');
   color-scheme: dark;
+}
+@media (prefers-color-scheme: dark){
+  :root[data-lang="hu"]:not([data-theme="light"]){
+    --accent:#8fc488;
+    --accent-ink:#0f1c0e;
+    --day-1:#1f2d1f;
+    --day-2:#3e6a3c;
+    --day-3:#8fc488;
+    --day-ink-strong:#0f1c0e;
+  }
+}
+:root[data-theme="dark"][data-lang="hu"]{
+  --accent:#8fc488;
+  --accent-ink:#0f1c0e;
+  --day-1:#1f2d1f;
+  --day-2:#3e6a3c;
+  --day-3:#8fc488;
+  --day-ink-strong:#0f1c0e;
 }
 *{box-sizing:border-box;}
 html{scrollbar-gutter:stable;}
@@ -476,6 +505,10 @@ footer.note{font-size:.76rem;color:var(--ink-muted);text-align:center;padding-to
 .streak-btn.off{color:var(--ink-muted);font-weight:500;}
 .streak-btn .flame{width:17px;height:17px;flex:none;color:var(--accent);}
 .streak-btn.off .flame{color:var(--ink-muted);}
+.lang-switch{display:flex;gap:2px;flex:none;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:3px;}
+.lang-switch button{height:34px;min-width:38px;padding:0 10px;border:none;border-radius:999px;background:transparent;color:var(--ink-muted);font:inherit;font-size:.78rem;font-weight:700;letter-spacing:.05em;cursor:pointer;}
+.lang-switch button:hover{color:var(--ink);}
+.lang-switch button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);}
 .streak-nums{display:flex;flex-wrap:wrap;gap:8px;}
 .streak-num{background:var(--surface-2);border-radius:999px;padding:5px 13px;display:flex;align-items:baseline;gap:6px;}
 .streak-num b{font-size:.95rem;font-weight:700;}
@@ -505,6 +538,10 @@ footer.note{font-size:.76rem;color:var(--ink-muted);text-align:center;padding-to
     <div class="topbar">
       <div class="title" id="titleBtn" role="button" tabindex="0">Eml<em>ék</em><span class="title-sub"> | запоминание слов</span></div>
       <div class="topbar-actions">
+      <div class="lang-switch" id="langSwitch" role="group" aria-label="Язык">
+        <button type="button" data-lang="fr" aria-pressed="true" title="Французский">FR</button>
+        <button type="button" data-lang="hu" aria-pressed="false" title="Венгерский">HU</button>
+      </div>
       <div class="icon-group">
         <button class="iconbtn" id="editBtn" title="Наборы слов" aria-label="Наборы слов">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 15a3 3 0 100-6 3 3 0 000 6z"/><path d="M19.4 13.5a1.7 1.7 0 00.34 1.87l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.7 1.7 0 00-1.87-.34 1.7 1.7 0 00-1 1.56V20a2 2 0 11-4 0v-.09a1.7 1.7 0 00-1-1.56 1.7 1.7 0 00-1.87.34l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.7 1.7 0 00.34-1.87 1.7 1.7 0 00-1.56-1H4a2 2 0 110-4h.09a1.7 1.7 0 001.56-1 1.7 1.7 0 00-.34-1.87l-.06-.06a2 2 0 112.83-2.83l.06.06a1.7 1.7 0 001.87.34H10a1.7 1.7 0 001-1.56V4a2 2 0 114 0v.09a1.7 1.7 0 001 1.56 1.7 1.7 0 001.87-.34l.06-.06a2 2 0 112.83 2.83l-.06.06a1.7 1.7 0 00-.34 1.87V10a1.7 1.7 0 001.56 1H20a2 2 0 110 4h-.09a1.7 1.7 0 00-1.56 1z"/></svg>
@@ -551,7 +588,7 @@ footer.note{font-size:.76rem;color:var(--ink-muted);text-align:center;padding-to
 <div class="overlay" id="streakOverlay" hidden>
   <div class="modal">
     <button type="button" class="modal-close" id="closeStreakBtn" title="Закрыть">✕</button>
-    <h2>Дни занятий</h2>
+    <h2 id="streakTitle">Дни занятий</h2>
     <div class="streak-nums">
       <div class="streak-num"><b id="streakNow">0</b><span id="streakNowLabel">дней подряд</span></div>
       <div class="streak-num"><b id="streakBest">0</b><span id="streakBestLabel">рекорд</span></div>
@@ -645,7 +682,7 @@ var DEFAULT_DECKS = {
       ["Pouvoir","pu","Мочь"],["Savoir","su","Знать"],["Croire","cru","Верить, полагать"],
       ["Falloir","fallu","Быть необходимым (il faut)"],["Courir","couru","Бегать"],["Connaître","connu","Знать, быть знакомым"],
       ["Disparaître","disparu","Исчезать"],["Plaire","plu","Нравиться"],["Pleuvoir","plu","Идти (о дожде)"],
-      ["Recevoir","reçu","Получать"],["Venir","venu","Приходить, приезжать"],["Vivre","vécu","Жить"],
+      ["Recevoir","reçu","Получать"],["Venir","venu","Приходить, приезжать","venue"],["Vivre","vécu","Жить"],
       ["Finir","fini","Заканчивать"],["Grandir","grandi","Расти, взрослеть"],["Choisir","choisi","Выбирать"],
       ["Prendre","pris","Брать"],["Apprendre","appris","Учить, узнавать"],["Comprendre","compris","Понимать"],
       ["Mettre","mis","Класть, ставить"],["Dire","dit","Говорить, сказать"],["Écrire","écrit","Писать"],
@@ -653,7 +690,8 @@ var DEFAULT_DECKS = {
       ["Avoir","eu","Иметь"],["Ouvrir","ouvert","Открывать"],["Découvrir","découvert","Открывать, обнаруживать"],
       ["Offrir","offert","Дарить, предлагать"],["Souffrir","souffert","Страдать"],["Peindre","peint","Красить, рисовать"],
       ["Craindre","craint","Бояться, опасаться (книжное)"],
-      ["Manger","mangé","Есть, кушать"],["Regarder","regardé","Смотреть"]
+      ["Manger","mangé","Есть, кушать"],["Regarder","regardé","Смотреть"],
+      ["Naître","né","Родиться","née"],["Mourir","mort","Умереть","morte"]
     ]
   },
   "transport-ch": {
@@ -941,6 +979,8 @@ DEFAULT_DECKS["comparatifs-ch"] = {"public": true, "noSync": true, "kind": "cloz
 DEFAULT_DECKS["deck-mvzbzfce"] = {"public": true, "noSync": true, "kind": "word", "name": "Полезные слова", "words": [["un brouillon", "черновик"], ["célibataire", "холостой / незамужняя"], ["divorcé", "разведённый / разведённая", "divorcée"], ["en concubinage", "в гражданском браке (сожительство, без регистрации)"], ["marié", "женат / замужем", "mariée"], ["pacsé", "в официальном гражданском партнёрстве", "pacsée"], ["veuf", "вдовец / вдова (прил)", "veuve"], ["une fois", "один раз"], ["le temps", "время / погода"], ["une raison", "причина"], ["un monsieur", "господин"], ["un an", "год"], ["cette année", "в этом году"], ["tenir", "держать"], ["porter", "носить"], ["montrer", "показывать"], ["la fin", "конец"], ["penser", "думать"], ["une partie", "часть"], ["faire partie de", "быть частью, входить в состав"], ["suivre", "следовать"], ["le cas", "случай"], ["compter", "считать"], ["le fait", "факт"], ["remettre", "передать, вручить"], ["remettre à plus tard", "отложить на потом"], ["permettre", "разрешать"], ["occuper", "занимать"], ["devenir", "становиться"], ["un effet", "эффект"], ["un mois", "месяц"], ["sembler", "казаться"], ["un moyen", "средство, способ"], ["la vue", "вид"], ["laisser", "оставлять, позволять (let)"], ["rappeler", "напоминать"], ["agir", "действовать"], ["plusieurs", "несколько"], ["reconnaître", "узнавать, признавать"], ["une idée", "идея"], ["surtout", "особенно"], ["le sens", "смысл"], ["selon", "согласно"], ["retrouver", "находить потерянное"], ["se voir", "видеться"], ["la façon", "способ"], ["expliquer", "объяснять"], ["lorsque", "когда"], ["ensuite", "затем"], ["la guerre", "война"], ["la loi", "закон"], ["réussir", "удаваться"], ["souvent", "часто"], ["un coup", "удар"], ["l'or", "золото"], ["une part", "доля, порция"], ["prendre part à", "принимать участие"], ["pour ma part", "что касается меня"], ["la suite", "продолжение, то что идёт дальше"], ["encore", "ещё, снова"], ["vraiment", "правда (наречие)"], ["sûr", "уверенный / уверенная", "sûre"], ["bien sûr", "конечно"], ["un peu", "немного"], ["trop", "слишком"], ["avoir besoin de", "нуждаться"], ["juste", "просто, только"], ["avoir peur", "бояться"], ["sentir", "чувствовать; пахнуть"], ["se sentir", "чувствовать себя"], ["ouais", "ага, да"], ["rendre", "возвращать (что-то)"], ["rendre visite", "навещать"], ["la main", "кисть руки"], ["vite", "быстро"], ["avoir l'air", "выглядеть (напр. уставшей)"], ["moins", "менее"], ["au moins", "по крайней мере"], ["les yeux", "глаза"], ["tomber", "падать"], ["assez", "достаточно"], ["un truc", "штука, штуковина"], ["envoyer", "отправлять"], ["garder", "хранить, присматривать"], ["un type", "тип, парень"], ["un mec", "парень, мужик"], ["s'asseoir", "садиться"], ["fou", "сумасшедший / сумасшедшая", "folle"], ["se souvenir de", "помнить, вспоминать"], ["prêt", "готовый / готовая", "prête"], ["je t'en prie", "пожалуйста (в ответ на спасибо)"], ["putain", "чёрт, блин"], ["longtemps", "долго, давно"], ["un gars", "парень"], ["à côté de", "рядом с"], ["vieux", "старый / старая", "vieille"], ["seulement", "только / only"], ["gros", "толстый / толстая, большой / большая", "grosse"], ["enfin", "наконец"], ["là-bas", "там"], ["le train", "поезд"], ["manquer", "не хватать"], ["tu me manques", "я скучаю по тебе"], ["raconter", "рассказывать"], ["le corps", "тело"], ["loin", "далеко"], ["sauver", "спасать"], ["le cœur", "сердце"], ["avant", "раньше"], ["à cause de", "из-за"], ["un endroit", "место"], ["le pied", "нога (ступня)"], ["à pied", "пешком"], ["bouger", "двигаться"], ["plutôt", "довольно (напр. высокий)"], ["vendre", "продавать"], ["cacher", "прятать"], ["le boulot", "работа"], ["pleurer", "плакать"], ["mentir", "врать"], ["presque", "почти"], ["dehors", "снаружи, на улице"], ["un verre", "стакан, бокал"], ["l'aide", "помощь"], ["d'abord", "сначала"], ["le niveau", "уровень"], ["courant", "fluent", "courante"]]};
 DEFAULT_DECKS["magasin-ch"] = {"public": true, "kind": "word", "name": "Магазин", "words": [["le prix", "цена"], ["la caisse", "касса"], ["le rayon", "отдел / полка с товарами"], ["l'étiquette", "ценник"], ["le produit", "товар"], ["l'article", "товар, позиция"], ["la réduction", "скидка"], ["la promotion", "акция"], ["le ticket de caisse", "чек"], ["une erreur", "ошибка"], ["annuler", "отменить"], ["retirer", "убрать"], ["vérifier", "проверить"], ["rembourser", "вернуть деньги"], ["corriger", "исправить"], ["scanner", "сканировать"]]};
 DEFAULT_DECKS["mairie-ch"] = {"public": true, "kind": "word", "name": "Мэрия", "words": [["le dossier", "пакет документов, досье"], ["déposer", "подать (документы)"], ["complet", "полный / полная", "complète"], ["la demande", "заявление, запрос"], ["le justificatif", "подтверждающий документ"], ["l'attestation d'accueil", "приглашение (для визита)"], ["fournir", "предоставить (напр. документ)"], ["récupérer", "забрать, получить обратно"], ["disponible", "доступный, в наличии"], ["le logement", "жильё"], ["le loyer", "арендная плата"], ["le bail", "договор аренды"], ["le propriétaire", "владелец, арендодатель"], ["déménager", "переезжать"], ["la superficie", "площадь (квартиры)"], ["le séjour", "пребывание / визит"], ["l'assurance", "страховка"], ["prendre en charge", "взять расходы на себя"], ["les impôts", "налоги"], ["le bulletin de salaire", "расчётный листок"], ["signer", "подписать"], ["la date d'arrivée", "дата приезда"], ["la date de départ", "дата отъезда"], ["la durée", "продолжительность, срок"]]};
+DEFAULT_DECKS["hu-miklos-nap"] = {"noSync": true, "kind": "word", "name": "Miklós nap", "lang": {"id": "hu", "code": "hu-HU", "name": "венгерский", "adverb": "по-венгерски", "accentChars": ["á", "é", "í", "ó", "ö", "ő", "ú", "ü", "ű"], "articlePattern": "^(a|az|egy)\\s+"}, "words": [["Miklós nap", "день Святого Николая (6 декабря)"], ["Szent Miklós", "Святой Николай"], ["Mikulás", "Микулаш (Святой Николай, приносит подарки 6 декабря)"], ["télapó", "Дед Мороз"], ["krampusz", "Крампус (злой спутник Микулаша)"], ["virgács", "розги (пучок прутьев для непослушных)"], ["megbüntet", "наказывать"], ["bakancs", "ботинки (высокие)"], ["ajándék", "подарок"], ["tél", "зима"], ["báb", "кукла (марионетка)"], ["kézműves", "рукоделие, ручная работа"], ["karácsonyi dal", "рождественская песня"]]};
+DEFAULT_DECKS["hu-hasznos"] = {"noSync": true, "kind": "word", "name": "Полезные слова", "lang": {"id": "hu", "code": "hu-HU", "name": "венгерский", "adverb": "по-венгерски", "accentChars": ["á", "é", "í", "ó", "ö", "ő", "ú", "ü", "ű"], "articlePattern": "^(a|az|egy)\\s+"}, "words": [["diplomaosztó", "вручение дипломов"], ["unalmas", "скучный"], ["dékán", "декан"], ["rektor", "ректор"], ["színpad", "сцена"], ["kar", "факультет"], ["csillagászat", "астрономия"], ["csillag", "звезда"], ["gyógyszertudomány", "фармацевтика"], ["ceruza", "карандаш"], ["önkéntes", "волонтёр / volunteer"], ["tudok önkénteskedni", "я могу быть волонтёром"], ["fizetni valamiért", "платить за что-то"], ["fizettem az órákért", "я платила за уроки"], ["profi tanár", "профессиональный учитель"], ["nyelvtan", "грамматика"], ["félelmetes", "пугающий"], ["kérdeztem", "я спросила"], ["szeretnének", "они хотели бы"], ["óvoda", "детский сад"], ["december közepén", "в середине декабря"], ["jogosítvány", "водительские права"], ["vizsga", "экзамен"], ["vizsgán átmenni", "сдать экзамен"], ["agglomeráció", "агломерация, пригороды"], ["úgy érzem, hogy", "мне кажется, что… / я чувствую, что…"], ["hasonló, mint", "похожий на…"], ["őrült", "сумасшедший"], ["magatartás", "поведение"], ["bírság", "штраф"], ["nem fizettem az órákért", "я не платила за уроки"]]};
 
 
 var INTERVALS = {1:0,2:1,3:3,4:7,5:16};
@@ -1261,6 +1301,7 @@ function resetDeckProgress(deckId){
 function availableDeckIds(){
   return Object.keys(DEFAULT_DECKS).filter(function(id){
     if(state.decks[id]) return false;
+    if(deckLangId(DEFAULT_DECKS[id])!==curLang()) return false;
     return amOwner || DEFAULT_DECKS[id].public;
   });
 }
@@ -1284,11 +1325,15 @@ var state = null;
 // ---- answer matching ----
 function normalize(s){ return s.trim().toLowerCase().replace(/\s+/g," "); }
 function stripParens(s){ return s.replace(/\s*\([^)]*\)\s*/g," ").trim(); }
-function acceptableSet(fullText){
+// wholeOnly: the answer is in the language being learned, where a comma is
+// part of the phrase ("hasonló, mint") — only the full phrase counts. On
+// the Russian side a comma separates alternative translations instead.
+function acceptableSet(fullText, wholeOnly){
   var base = stripParens(fullText);
   var set = {};
   set[normalize(fullText)] = true;
   set[normalize(base)] = true;
+  if(wholeOnly) return set;
   base.split(",").forEach(function(part){
     part = part.trim();
     if(part) set[normalize(part)] = true;
@@ -1343,6 +1388,31 @@ var DEFAULT_LANG = {
   adverb: "по-французски",   // used in "Напиши число ___"
   accentChars: ["é","è","ê","ë","à","â","ô","û","ù","ç","î","ï","œ"]
 };
+// Study languages. The FR/HU switch (state.lang) decides which decks are
+// in play: training, "Всё вместе", the catalog, the deck editor, today's
+// counts and the streak calendar all only see decks of the current
+// language, so the two never mix in one session. A deck's language is
+// deck.lang.id (no lang = French, so every existing deck stays French).
+var LANG_LABELS = {
+  fr: {name:"французский", decksEmpty:"Французских наборов пока нет"},
+  hu: {name:"венгерский", decksEmpty:"Венгерских наборов пока нет"}
+};
+var HU_LANG = {
+  id: "hu",
+  code: "hu-HU",
+  name: "венгерский",
+  adverb: "по-венгерски",
+  accentChars: ["á","é","í","ó","ö","ő","ú","ü","ű"],
+  articlePattern: "^(a|az|egy)\\s+"
+};
+function deckLangId(deck){ return (deck && deck.lang && deck.lang.id) || "fr"; }
+function curLang(){ return (state && state.lang==="hu") ? "hu" : "fr"; }
+function isCurLangDeck(id){ return !!state.decks[id] && deckLangId(state.decks[id])===curLang(); }
+function curLangDeckIds(){ return Object.keys(state.decks).filter(isCurLangDeck); }
+// French keeps the original `history` key; other languages get their own.
+function historyKey(){ return curLang()==="fr" ? "history" : "history_"+curLang(); }
+function curHistory(){ return state[historyKey()] || {}; }
+
 function deckLang(e){
   var deck = state.decks[e.deckId];
   return (deck && deck.lang) || DEFAULT_LANG;
@@ -1440,9 +1510,13 @@ function wordKind(deck, w){ return isPickWord(w) ? "pick" : deck.kind; }
 // two fields. Progress stays keyed on word[0], so adding the form later
 // keeps the word's box.
 function isGenderPair(e){ return e.kind==="word" && typeof e.word[2]==="string" && e.word[2]!==""; }
+// A verb-kind entry (être-verbs) may carry its feminine participle as
+// word[3] ("Venir","venu","Приходить, приезжать","venue"): the card then
+// asks for both genders in two separate fields, same as isGenderPair above.
+function hasFemParticiple(e){ return e.kind==="verb" && typeof e.word[3]==="string" && e.word[3]!==""; }
 
 function enabledDeckIds(){
-  return Object.keys(state.decks).filter(function(id){ return !state.decks[id].disabled; });
+  return curLangDeckIds().filter(function(id){ return !state.decks[id].disabled; });
 }
 
 // state.activeDeck: "__all__", one deck id, or "__some__" with the chosen
@@ -1450,16 +1524,16 @@ function enabledDeckIds(){
 function activeDeckIds(){
   if(state.activeDeck === "__all__") return enabledDeckIds();
   if(state.activeDeck === "__some__"){
-    var ids = (state.activeSet||[]).filter(function(id){ return state.decks[id] && !state.decks[id].disabled; });
+    var ids = (state.activeSet||[]).filter(function(id){ return isCurLangDeck(id) && !state.decks[id].disabled; });
     return ids.length ? ids : enabledDeckIds();
   }
-  return [state.activeDeck];
+  return isCurLangDeck(state.activeDeck) ? [state.activeDeck] : enabledDeckIds();
 }
 // More than one deck in play: cards get a deck tag, lists group by deck.
 function isMultiDeckScope(){ return activeDeckIds().length>1; }
 // Key for the per-scope "Сегодня X/Y" target.
 function scopeKey(){
-  return state.activeDeck==="__some__" ? "__some__:"+activeDeckIds().slice().sort().join(",") : state.activeDeck;
+  return curLang()+":"+(state.activeDeck==="__some__" ? "__some__:"+activeDeckIds().slice().sort().join(",") : state.activeDeck);
 }
 
 function poolEntries(){
@@ -1476,7 +1550,7 @@ function assignDirection(e){
 }
 
 function requiredFields(e){
-  if(e.kind==="verb") return ["a","b"];
+  if(e.kind==="verb") return hasFemParticiple(e) ? ["a","b","c"] : ["a","b"];
   // Most numbers spell the same way in standard and Swiss French — only
   // 70/80/90 (and their compounds) actually differ — so only those entries
   // (word[0]!==word[1]) get a second field; the rest behave like a single
@@ -1492,7 +1566,8 @@ function requiredFields(e){
 // (prepositions/articles aren't confusable by spelling the way vocabulary
 // is, so the prefix/suffix similarity scoring doesn't apply here).
 function fieldAnswer(e, field){
-  if(e.kind==="verb" || e.kind==="number") return field==="a" ? e.word[0] : e.word[1];
+  if(e.kind==="verb") return field==="a" ? e.word[0] : field==="c" ? e.word[3] : e.word[1];
+  if(e.kind==="number") return field==="a" ? e.word[0] : e.word[1];
   if(e.kind==="cloze") return e.word[1];
   if(e.kind==="conjug") return e.word[1][conjugIdx(e.deckId, field)];
   if(isGenderPair(e)) return field==="a" ? e.word[0] : e.word[2];
@@ -1501,7 +1576,8 @@ function fieldAnswer(e, field){
 function fieldLabel(e, field){
   var deck = state.decks[e.deckId];
   if(e.kind==="verb"){
-    var labels = (deck && deck.fieldLabels) || {a:"Инфинитив", b:"Причастие"};
+    var labels = (deck && deck.fieldLabels) ||
+      (hasFemParticiple(e) ? {a:"Инфинитив", b:"Причастие (м.р.)", c:"Причастие (ж.р.)"} : {a:"Инфинитив", b:"Причастие"});
     return labels[field] || field;
   }
   if(e.kind==="number"){
@@ -1803,8 +1879,9 @@ function distractorsFor(entry, field, correctAnswer){
   var seen = {}; var candidates = [];
   deckWords.forEach(function(w){
     if(w===entry.word) return;
-    var val = (entry.kind==="verb" || entry.kind==="number")
-      ? (field==="a" ? w[0] : w[1])
+    var val = (entry.kind==="verb")
+      ? (field==="a" ? w[0] : field==="c" ? (typeof w[3]==="string" && w[3] ? w[3] : w[1]) : w[1])
+      : (entry.kind==="number") ? (field==="a" ? w[0] : w[1])
       : isGenderPair(entry) ? (field==="b" && typeof w[2]==="string" && w[2] ? w[2] : w[0])
       : (entry.direction==="ru2fr" ? w[0] : w[1]);
     var n = normalize(val);
@@ -2352,7 +2429,7 @@ function focusOtherField(field){
 function attemptField(field, rawValue, clickedBtn){
   if(resolved[field]) return;
   var answer = fieldAnswer(current, field);
-  var ok = acceptableSet(answer)[normalize(rawValue)] === true;
+  var ok = acceptableSet(answer, answerIsFrench(current, field))[normalize(rawValue)] === true;
   if(!ok && current.kind==="word" && !isGenderPair(current)){
     var typed = normalize(rawValue).replace(/’/g, "'");
     ok = otherArticleForms(answer, current.word[1]).some(function(f){ return normalize(f).replace(/’/g, "'")===typed; });
@@ -2723,8 +2800,17 @@ function startSession(){
   startBatch();
   updateProgressBar();
   renderStats();
+  if(!curLangDeckIds().length){ renderNoLangDecks(); return; }
   if(queue.length===0){ renderSummary(true); return; }
   nextWord();
+}
+function renderNoLangDecks(){
+  current = null;
+  cardArea.innerHTML = '<div class="empty">'+
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>'+
+    '<h2>'+LANG_LABELS[curLang()].decksEmpty+'</h2>'+
+    '<p class="hint-wide">Создай набор: шестерёнка → «+&nbsp;Новый набор». Пока выбран этот язык, новый набор будет на нём.</p>'+
+  '</div>';
 }
 
 // ---- training-mode deck picker ----
@@ -2821,7 +2907,7 @@ function daysBetween(fromStr, toStr){
 // word row, just grouped and labeled differently.
 function wordRowHtml(e, p, trailingLabel){
   var wordsLine = e.kind==="verb"
-    ? '<span class="inf">'+e.word[0]+'</span><span class="sep">→</span>'+e.word[1]+'<span class="sep">—</span>'+e.word[2]
+    ? '<span class="inf">'+e.word[0]+'</span><span class="sep">→</span>'+e.word[1]+(hasFemParticiple(e) ? ' / '+e.word[3] : '')+'<span class="sep">—</span>'+e.word[2]
     : e.kind==="number"
     ? '<span class="inf">'+e.word[2]+'</span><span class="sep">—</span>'+(e.word[0]===e.word[1] ? e.word[0] : e.word[0]+' / '+e.word[1])
     : e.kind==="conjug"
@@ -2981,7 +3067,10 @@ statsOverlay.addEventListener("click", function(e){ if(e.target===statsOverlay) 
 // ever goes up, so later activity can't erase what was reached.
 function dayLevelNow(){
   var d = state.daily;
-  if(!d || d.date!==todayStr() || !Object.keys(d.words).length) return 0;
+  if(!d || d.date!==todayStr()) return 0;
+  var langIds = curLangDeckIds();
+  var keys = Object.keys(d.words).filter(function(k){ return langIds.some(function(id){ return k.indexOf(id+"::")===0; }); });
+  if(!keys.length) return 0;
   var t = d.date, left = 0;
   enabledDeckIds().forEach(function(deckId){
     state.decks[deckId].words.forEach(function(w){
@@ -2991,22 +3080,23 @@ function dayLevelNow(){
     });
   });
   if(left) return 1;
-  var errorsLeft = Object.keys(d.words).some(function(k){ return !d.cleanWords[k] && !d.reviewedErrors[k]; });
+  var errorsLeft = keys.some(function(k){ return !d.cleanWords[k] && !d.reviewedErrors[k]; });
   return errorsLeft ? 2 : 3;
 }
 function recordDay(){
   if(!state || !state.daily) return;
-  if(!state.history) state.history = {};
+  var hk = historyKey();
+  if(!state[hk]) state[hk] = {};
   var day = state.daily.date, lvl = dayLevelNow();
-  if(lvl > (state.history[day]||0)){
-    state.history[day] = lvl;
-    var patch = {history:{}}; patch.history[day] = lvl;
+  if(lvl > (state[hk][day]||0)){
+    state[hk][day] = lvl;
+    var patch = {}; patch[hk] = {}; patch[hk][day] = lvl;
     patchState(patch);
   }
   updateStreakBtn();
 }
 function streakCounts(){
-  var h = state.history || {}, today = todayStr();
+  var h = curHistory(), today = todayStr();
   // the current run is still alive while today is unstarted: count from yesterday
   var cur = 0, d = h[today] ? today : addDays(today, -1);
   while(h[d]){ cur++; d = addDays(d, -1); }
@@ -3033,7 +3123,8 @@ function renderCalendar(){
   document.getElementById("streakNowLabel").textContent = pluralRu(c.cur, ["день подряд","дня подряд","дней подряд"]);
   document.getElementById("streakBest").textContent = c.best;
   document.getElementById("streakBestLabel").textContent = "рекорд";
-  var h = state.history || {}, today = todayStr();
+  var h = curHistory(), today = todayStr();
+  document.getElementById("streakTitle").textContent = "Дни занятий · "+LANG_LABELS[curLang()].name;
   var y = Number(calMonth.slice(0,4)), m = Number(calMonth.slice(5,7));
   document.getElementById("calTitle").textContent = MONTHS_RU[m-1]+" "+y;
   var first = new Date(y, m-1, 1), days = new Date(y, m, 0).getDate();
@@ -3089,7 +3180,7 @@ function renderCatalogList(){
 
 function renderOwnDecksList(){
   var ownList = document.getElementById("ownDecksList");
-  ownList.innerHTML = Object.keys(state.decks).map(function(id){
+  ownList.innerHTML = curLangDeckIds().map(function(id){
     var d = state.decks[id];
     var on = !d.disabled;
     return '<label style="display:flex;align-items:center;gap:8px;padding:8px 2px;border-bottom:1px solid var(--border);">'+
@@ -3136,7 +3227,7 @@ var editDeckBody = document.getElementById("editDeckBody");
 var editFormatHint = document.getElementById("editFormatHint");
 
 function populateEditDeckSelect(selectId){
-  var opts = Object.keys(state.decks).map(function(id){
+  var opts = curLangDeckIds().map(function(id){
     return '<option value="'+id+'">'+state.decks[id].name+'</option>';
   }).join("");
   opts += '<option value="__new__">+ Новый набор</option>';
@@ -3154,7 +3245,7 @@ function showDeckForEdit(deckId){
   editDeckBody.hidden = false;
   var deck = state.decks[deckId];
   editFormatHint.textContent = deck.kind==="verb"
-    ? "Формат: infinitif;participe passé;перевод — по одной строке. Сохранение пересоберёт карточки; прогресс по существующим словам сохранится."
+    ? "Формат: infinitif;participe passé;перевод — по одной строке (для глаголов с être можно добавить женский род причастия четвёртым полем: Venir;venu;Приходить, приезжать;venue — тогда будет два отдельных поля). Сохранение пересоберёт карточки; прогресс по существующим словам сохранится."
     : deck.kind==="number"
     ? "Формат: вариант FR;вариант CH;число — по одной строке. Сохранение пересоберёт карточки; прогресс по существующим словам сохранится."
     : deck.kind==="cloze"
@@ -3177,7 +3268,7 @@ editDeckSelect.onchange = function(){ showDeckForEdit(editDeckSelect.value); };
 
 document.getElementById("editBtn").onclick = function(){
   if(!state) return;
-  var startId = (state.activeDeck==="__all__" || state.activeDeck==="__some__") ? (activeDeckIds()[0] || Object.keys(state.decks)[0]) : state.activeDeck;
+  var startId = (state.activeDeck==="__all__" || state.activeDeck==="__some__") ? (activeDeckIds()[0] || curLangDeckIds()[0] || "__new__") : state.activeDeck;
   populateEditDeckSelect(startId);
   showDeckForEdit(startId);
   editOverlay.hidden = false;
@@ -3192,6 +3283,7 @@ document.getElementById("createDeckBtn").onclick = function(){
   var kind = document.querySelector('input[name="newDeckKind"]:checked').value;
   var id = "deck-"+Date.now().toString(36);
   state.decks[id] = {name:name, kind:kind, words:[]};
+  if(curLang()==="hu") state.decks[id].lang = JSON.parse(JSON.stringify(HU_LANG));
   saveState();
   populateDeckModeSelect();
   populateEditDeckSelect(id);
@@ -3206,7 +3298,8 @@ document.getElementById("saveEditBtn").onclick = function(){
   var lines = editArea.value.split("\n").map(function(l){ return l.trim(); }).filter(Boolean);
   var words = lines.map(function(l){
     var parts = l.split(";").map(function(p){ return p.trim(); });
-    if(kind==="verb" || kind==="number") return [parts[0]||"", parts[1]||"", parts[2]||""];
+    if(kind==="verb") return parts[3] ? [parts[0]||"", parts[1]||"", parts[2]||"", parts[3]] : [parts[0]||"", parts[1]||"", parts[2]||""];
+    if(kind==="number") return [parts[0]||"", parts[1]||"", parts[2]||""];
     if(/^[12]$/.test(parts[3]||"")) return [parts[0]||"", parts[1]||"",
       (parts[2]||"").split("|").map(function(d){ return d.trim(); }).slice(0, 2),
       Number(parts[3])-1, parts[4]||""];
@@ -3264,15 +3357,36 @@ document.getElementById("deleteDeckBtn").onclick = function(e){
   Object.keys(state.progress).forEach(function(k){
     if(k.indexOf(deckId+"::")===0) delete state.progress[k];
   });
-  if(state.activeDeck===deckId) state.activeDeck = Object.keys(state.decks)[0];
+  if(state.activeDeck===deckId) state.activeDeck = "__all__";
   saveState();
   populateDeckModeSelect();
   editOverlay.hidden = true;
   startSession();
 };
 
+function applyLangUi(){
+  var l = curLang();
+  document.documentElement.setAttribute("data-lang", l);
+  Array.prototype.forEach.call(document.querySelectorAll("#langSwitch button"), function(b){
+    b.setAttribute("aria-pressed", b.dataset.lang===l ? "true" : "false");
+  });
+}
+document.getElementById("langSwitch").addEventListener("click", function(e){
+  var b = e.target.closest && e.target.closest("button[data-lang]");
+  if(!b || !state || b.dataset.lang===curLang()) return;
+  state.lang = b.dataset.lang;
+  state.activeDeck = "__all__";
+  state.activeSet = [];
+  patchState({lang: state.lang, activeDeck: "__all__", activeSet: []});
+  applyLangUi();
+  populateDeckModeSelect();
+  startSession();
+  updateStreakBtn();
+});
+
 loadStateAsync().then(function(loaded){
   state = loaded;
+  applyLangUi();
   populateDeckModeSelect();
   startSession();
   recordDay();
