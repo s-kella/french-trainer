@@ -154,6 +154,8 @@ h1,h2,h3{font-family:"Fraunces",Georgia,serif;text-wrap:balance;margin:0;}
 }
 .iconbtn:hover{color:var(--ink);background:var(--surface-2);}
 .iconbtn svg{width:17px;height:17px;}
+.iconbtn[aria-pressed="true"]{color:var(--accent-ink);background:var(--accent);}
+.chip-express{border-color:var(--accent);}
 
 /* On a phone the icon row + deck-select + stats chips eat most of the
    screen before you even see a card. Below 480px they collapse behind one
@@ -205,7 +207,7 @@ button.deck-select{cursor:pointer;text-align:left;white-space:nowrap;overflow:hi
 }
 .chip b{color:var(--ink);font-size:.86rem;font-weight:700;}
 .chip-click{cursor:pointer;}
-.chip-click:hover{border-color:var(--accent-2);}
+@media (hover:hover){.chip-click:hover{border-color:var(--accent-2);}}
 
 .card{
   background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
@@ -282,7 +284,9 @@ button.deck-select{cursor:pointer;text-align:left;white-space:nowrap;overflow:hi
   overflow:hidden;text-overflow:ellipsis;cursor:pointer;
   box-shadow:0 1px 2px rgba(32,29,26,.06);transition:box-shadow .15s ease,border-color .15s ease,transform .1s ease;
 }
-.choice-btn:hover{border-color:var(--accent-2);box-shadow:0 2px 6px rgba(32,29,26,.1);transform:translateY(-1px);}
+/* hover only on real pointers: on a phone a tapped button keeps :hover, so
+   the next card's button in the same spot showed up outlined */
+@media (hover:hover){.choice-btn:hover{border-color:var(--accent-2);box-shadow:0 2px 6px rgba(32,29,26,.1);transform:translateY(-1px);}}
 .choice-btn.correct{background:var(--success-bg);border-color:var(--success);color:var(--success);font-weight:600;}
 .choice-btn.wrong{background:var(--danger-bg);border-color:var(--danger);color:var(--danger);}
 .choice-btn.removed{opacity:.35;text-decoration:line-through;}
@@ -292,8 +296,8 @@ button.deck-select{cursor:pointer;text-align:left;white-space:nowrap;overflow:hi
    browsers refuse to select text inside a disabled button. */
 .choices .choice-btn{-webkit-user-select:text;user-select:text;}
 .choice-btn.locked{cursor:default;}
-.choice-btn.locked:hover{transform:none;box-shadow:0 1px 2px rgba(32,29,26,.06);}
-.choice-btn.locked:not(.correct):not(.wrong):hover{border-color:var(--border);}
+@media (hover:hover){.choice-btn.locked:hover{transform:none;box-shadow:0 1px 2px rgba(32,29,26,.06);}}
+@media (hover:hover){.choice-btn.locked:not(.correct):not(.wrong):hover{border-color:var(--border);}}
 .choice-btn.selected{border-color:var(--accent-2);box-shadow:0 0 0 2px var(--accent-2) inset;}
 
 /* Matching game: pronouns are a fixed reference you tap to "arm", forms are
@@ -322,7 +326,7 @@ button.deck-select{cursor:pointer;text-align:left;white-space:nowrap;overflow:hi
   font-family:"Fraunces",Georgia,serif;font-weight:600;
   background:var(--surface-2);border-color:transparent;
 }
-.match-pronoun:hover{border-color:var(--accent-2);}
+@media (hover:hover){.match-pronoun:hover{border-color:var(--accent-2);}}
 .match-pronoun.selected{
   background:var(--accent);color:var(--accent-ink);border-color:var(--accent);box-shadow:none;
 }
@@ -548,6 +552,9 @@ footer.note{font-size:.76rem;color:var(--ink-muted);text-align:center;padding-to
         </button>
         <button class="iconbtn" id="catalogBtn" title="Доступные наборы" aria-label="Доступные наборы">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+        </button>
+        <button class="iconbtn" id="expressBtn" title="Экспресс: быстро выучить набор на сегодня" aria-label="Экспресс-тренировка" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M13 2L4.5 13.5H11L10 22l8.5-11.5H12L13 2z"/></svg>
         </button>
         <button class="iconbtn" id="errorsTopBtn" title="Повторить ошибки" aria-label="Повторить ошибки" hidden>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5"/><circle cx="12" cy="16.3" r="0.6" fill="currentColor" stroke="none"/></svg>
@@ -979,6 +986,7 @@ DEFAULT_DECKS["comparatifs-ch"] = {"public": true, "noSync": true, "kind": "cloz
 DEFAULT_DECKS["deck-mvzbzfce"] = {"public": true, "noSync": true, "kind": "word", "name": "Полезные слова", "words": [["un brouillon", "черновик"], ["célibataire", "холостой / незамужняя"], ["divorcé", "разведённый / разведённая", "divorcée"], ["en concubinage", "в гражданском браке (сожительство, без регистрации)"], ["marié", "женат / замужем", "mariée"], ["pacsé", "в официальном гражданском партнёрстве", "pacsée"], ["veuf", "вдовец / вдова (прил)", "veuve"], ["une fois", "один раз"], ["le temps", "время / погода"], ["une raison", "причина"], ["un monsieur", "господин"], ["un an", "год"], ["cette année", "в этом году"], ["tenir", "держать"], ["porter", "носить"], ["montrer", "показывать"], ["la fin", "конец"], ["penser", "думать"], ["une partie", "часть"], ["faire partie de", "быть частью, входить в состав"], ["suivre", "следовать"], ["le cas", "случай"], ["compter", "считать"], ["le fait", "факт"], ["remettre", "передать, вручить"], ["remettre à plus tard", "отложить на потом"], ["permettre", "разрешать"], ["occuper", "занимать"], ["devenir", "становиться"], ["un effet", "эффект"], ["un mois", "месяц"], ["sembler", "казаться"], ["un moyen", "средство, способ"], ["la vue", "вид"], ["laisser", "оставлять, позволять (let)"], ["rappeler", "напоминать"], ["agir", "действовать"], ["plusieurs", "несколько"], ["reconnaître", "узнавать, признавать"], ["une idée", "идея"], ["surtout", "особенно"], ["le sens", "смысл"], ["selon", "согласно"], ["retrouver", "находить потерянное"], ["se voir", "видеться"], ["la façon", "способ"], ["expliquer", "объяснять"], ["lorsque", "когда"], ["ensuite", "затем"], ["la guerre", "война"], ["la loi", "закон"], ["réussir", "удаваться"], ["souvent", "часто"], ["un coup", "удар"], ["l'or", "золото"], ["une part", "доля, порция"], ["prendre part à", "принимать участие"], ["pour ma part", "что касается меня"], ["la suite", "продолжение, то что идёт дальше"], ["encore", "ещё, снова"], ["vraiment", "правда (наречие)"], ["sûr", "уверенный / уверенная", "sûre"], ["bien sûr", "конечно"], ["un peu", "немного"], ["trop", "слишком"], ["avoir besoin de", "нуждаться"], ["juste", "просто, только"], ["avoir peur", "бояться"], ["sentir", "чувствовать; пахнуть"], ["se sentir", "чувствовать себя"], ["ouais", "ага, да"], ["rendre", "возвращать (что-то)"], ["rendre visite", "навещать"], ["la main", "кисть руки"], ["vite", "быстро"], ["avoir l'air", "выглядеть (напр. уставшей)"], ["moins", "менее"], ["au moins", "по крайней мере"], ["les yeux", "глаза"], ["tomber", "падать"], ["assez", "достаточно"], ["un truc", "штука, штуковина"], ["envoyer", "отправлять"], ["garder", "хранить, присматривать"], ["un type", "тип, парень"], ["un mec", "парень, мужик"], ["s'asseoir", "садиться"], ["fou", "сумасшедший / сумасшедшая", "folle"], ["se souvenir de", "помнить, вспоминать"], ["prêt", "готовый / готовая", "prête"], ["je t'en prie", "пожалуйста (в ответ на спасибо)"], ["putain", "чёрт, блин"], ["longtemps", "долго, давно"], ["un gars", "парень"], ["à côté de", "рядом с"], ["vieux", "старый / старая", "vieille"], ["seulement", "только / only"], ["gros", "толстый / толстая, большой / большая", "grosse"], ["enfin", "наконец"], ["là-bas", "там"], ["le train", "поезд"], ["manquer", "не хватать"], ["tu me manques", "я скучаю по тебе"], ["raconter", "рассказывать"], ["le corps", "тело"], ["loin", "далеко"], ["sauver", "спасать"], ["le cœur", "сердце"], ["avant", "раньше"], ["à cause de", "из-за"], ["un endroit", "место"], ["le pied", "нога (ступня)"], ["à pied", "пешком"], ["bouger", "двигаться"], ["plutôt", "довольно (напр. высокий)"], ["vendre", "продавать"], ["cacher", "прятать"], ["le boulot", "работа"], ["pleurer", "плакать"], ["mentir", "врать"], ["presque", "почти"], ["dehors", "снаружи, на улице"], ["un verre", "стакан, бокал"], ["l'aide", "помощь"], ["d'abord", "сначала"], ["le niveau", "уровень"], ["courant", "fluent", "courante"], ["mon dieu", "боже мой"], ["un échec", "неудача, провал"], ["le décès", "смерть, кончина (официальный термин, в документах)"]]};
 DEFAULT_DECKS["magasin-ch"] = {"public": true, "kind": "word", "name": "Магазин", "words": [["le prix", "цена"], ["la caisse", "касса"], ["le rayon", "отдел / полка с товарами"], ["l'étiquette", "ценник"], ["le produit", "товар"], ["l'article", "товар, позиция"], ["la réduction", "скидка"], ["la promotion", "акция"], ["le ticket de caisse", "чек"], ["une erreur", "ошибка"], ["annuler", "отменить"], ["retirer", "убрать"], ["vérifier", "проверить"], ["rembourser", "вернуть деньги"], ["corriger", "исправить"], ["scanner", "сканировать"]]};
 DEFAULT_DECKS["mairie-ch"] = {"public": true, "kind": "word", "name": "Мэрия", "words": [["le dossier", "пакет документов, досье"], ["déposer", "подать (документы)"], ["complet", "полный / полная", "complète"], ["la demande", "заявление, запрос"], ["le justificatif", "подтверждающий документ"], ["l'attestation d'accueil", "приглашение (для визита)"], ["fournir", "предоставить (напр. документ)"], ["récupérer", "забрать, получить обратно"], ["disponible", "доступный, в наличии"], ["le logement", "жильё"], ["le loyer", "арендная плата"], ["le bail", "договор аренды"], ["le propriétaire", "владелец, арендодатель"], ["déménager", "переезжать"], ["la superficie", "площадь (квартиры)"], ["le séjour", "пребывание / визит"], ["l'assurance", "страховка"], ["prendre en charge", "взять расходы на себя"], ["les impôts", "налоги"], ["le bulletin de salaire", "расчётный листок"], ["signer", "подписать"], ["la date d'arrivée", "дата приезда"], ["la date de départ", "дата отъезда"], ["la durée", "продолжительность, срок"]]};
+DEFAULT_DECKS["fracture-ch"] = {"kind": "word", "name": "Перелом", "words": [["le doigt", "палец"], ["le pouce", "большой палец"], ["le bout du doigt", "кончик пальца"], ["l'ongle", "ноготь"], ["l'os", "кость"], ["la phalange", "фаланга"], ["la douleur", "боль"], ["une fracture", "перелом"], ["l'hématome", "гематома"], ["le sang", "кровь"], ["gonflé", "опухший / опухшая", "gonflée"], ["cassé", "сломанный / сломанная", "cassée"], ["une radio", "рентген"], ["l'attelle", "шина для фиксации"], ["le pansement", "повязка"], ["Qu'est-ce qui s'est passé ?", "Что случилось?"], ["C'est arrivé quand ?", "Когда это случилось?"], ["Sur une échelle de 0 à 10 ?", "По шкале от 0 до 10?"], ["Il a mal au pouce.", "У него болит большой палец."], ["plier le doigt", "согнуть палец"], ["tendre le doigt", "выпрямить палец"], ["Il a pris du paracétamol.", "Он принял парацетамол."]]};
 DEFAULT_DECKS["hu-miklos-nap"] = {"noSync": true, "kind": "word", "name": "Miklós nap", "lang": {"id": "hu", "code": "hu-HU", "name": "венгерский", "adverb": "по-венгерски", "accentChars": ["á", "é", "í", "ó", "ö", "ő", "ú", "ü", "ű"], "articlePattern": "^(a|az|egy)\\s+"}, "words": [["Mikulás nap", "день Святого Николая (6 декабря)"], ["Szent Miklós", "Святой Николай"], ["Mikulás", "Микулаш (Святой Николай, приносит подарки 6 декабря)"], ["télapó", "Дед Мороз"], ["krampusz", "Крампус (злой спутник Микулаша)"], ["virgács", "розги (пучок прутьев для непослушных)"], ["megbüntet", "наказывать"], ["bakancs", "ботинки"], ["ajándék", "подарок"], ["tél", "зима"], ["báb", "кукла (марионетка)"], ["kézműves", "рукоделие, поделки"], ["karácsonyi dal", "рождественская песня"]]};
 DEFAULT_DECKS["hu-hasznos"] = {"noSync": true, "kind": "word", "name": "Полезные слова", "lang": {"id": "hu", "code": "hu-HU", "name": "венгерский", "adverb": "по-венгерски", "accentChars": ["á", "é", "í", "ó", "ö", "ő", "ú", "ü", "ű"], "articlePattern": "^(a|az|egy)\\s+"}, "words": [["diplomaosztó", "вручение дипломов"], ["unalmas", "скучный"], ["dékán", "декан"], ["rektor", "ректор"], ["színpad", "сцена"], ["kar", "факультет"], ["csillagászat", "астрономия"], ["csillag", "звезда"], ["gyógyszertudomány", "фармацевтика"], ["ceruza", "карандаш"], ["önkéntes", "волонтёр"], ["tudok önkénteskedni", "я могу быть волонтёром"], ["fizetni valamiért", "платить за что-то"], ["fizettem az órákért", "я платила за уроки"], ["profi tanár", "профессиональный учитель"], ["nyelvtan", "грамматика"], ["félelmetes", "пугающий"], ["kérdez", "спрашивает"], ["szeretnének", "они хотели бы"], ["óvoda", "детский сад"], ["december közepén", "в середине декабря"], ["jogosítvány", "водительские права"], ["vizsga", "экзамен"], ["vizsgán átmenni", "сдать экзамен"], ["agglomeráció", "агломерация"], ["úgy érzem, hogy", "мне кажется, что… / я чувствую, что…"], ["hasonló, mint", "похожий на…"], ["őrült", "сумасшедший"], ["magatartás", "поведение"], ["bírság", "штраф"]]};
 
@@ -1057,7 +1065,7 @@ function normalizeState(raw){
     if(!s.daily || !s.daily.words) s.daily = {date: todayStr(), words:{}, cleanWords:{}, reviewedErrors:{}};
     if(!s.daily.cleanWords) s.daily.cleanWords = {};
     if(!s.daily.reviewedErrors) s.daily.reviewedErrors = {};
-    s.activeDeck = "__all__";
+    if(!s.activeDeck) s.activeDeck = "__all__";
     // Decks are never added here — a deck this saved state doesn't have
     // yet stays absent until the user explicitly ticks it on in "Доступные
     // наборы" (see availableDeckIds()/adoptDeck()). Only a deck the user
@@ -1323,7 +1331,9 @@ function adoptDeck(deckId){
 var state = null;
 
 // ---- answer matching ----
-function normalize(s){ return s.trim().toLowerCase().replace(/\s+/g," "); }
+// End punctuation (? ! . …) and the spaces around it never decide right vs
+// wrong: "passé ?", "passé?" and "passé" all match.
+function normalize(s){ return s.replace(/[?!.…]/g," ").trim().toLowerCase().replace(/\s+/g," ").trim(); }
 function stripParens(s){ return s.replace(/\s*\([^)]*\)\s*/g," ").trim(); }
 // wholeOnly: the answer is in the language being learned, where a comma is
 // part of the phrase ("hasonló, mint") — only the full phrase counts. On
@@ -1355,7 +1365,7 @@ var FIXED_ARTICLE = {};
 // form when the gender is known — from this list or an "м.р."/"ж.р." note
 // in the translation. Otherwise it stays strict rather than accept
 // "un autoroute".
-var ELIDED_GENDER = {"autoroute":"une", "idée":"une", "effet":"un", "endroit":"un", "aide":"une", "or":"un", "assurance":"une", "attestation":"une"};
+var ELIDED_GENDER = {"autoroute":"une", "idée":"une", "effet":"un", "endroit":"un", "aide":"une", "or":"un", "assurance":"une", "attestation":"une", "ongle":"un", "os":"un", "hématome":"un", "attelle":"une"};
 function otherArticleForms(answer, translation){
   var a = answer.trim().replace(/’/g, "'"), m;
   if(FIXED_ARTICLE[a.toLowerCase()]) return [];
@@ -1813,8 +1823,102 @@ var selectedPronounField = null; // matching-mode (conjug, box<=2): the tapped p
 var roundFinished = false;   // finishWordRound() already scored this entry
 var cleanApplied = false;    // the "it was a typo" button already fixed up the score
 var batchSeen = 0, batchCorrect = 0, batchLearned = 0, batchTotal = 0;
+// Express mode: cram the chosen decks into short-term memory before a
+// specific event. Off the spaced-repetition schedule entirely (runs as
+// freePractice, so no progress/daily/streak writes): every word cycles
+// until it's answered right EXPRESS_GOAL times in a row — first as a
+// multiple choice, then typed — and a miss comes back 2–3 cards later.
+var EXPRESS_GOAL = 2;
+var expressMode = false;
+var expressStreak = {};   // entry key -> correct answers in a row
+var expressDone = {};     // entry key -> true once mastered
+var expressMissed = {};   // entry key -> true if ever missed this run
+var expressTotal = 0;
+var expressPrevStreak = 0; // streak before this round, for "Это опечатка"
+var expressBtn = document.getElementById("expressBtn");
 
-function currentBox(){ return state.progress[entryProgKey(current)].box; }
+function currentBox(){
+  // Express: 1 (choice) until the first correct answer, then 3 (typed).
+  if(expressMode) return (expressStreak[entryProgKey(current)]||0)>=1 ? 3 : 1;
+  return state.progress[entryProgKey(current)].box;
+}
+function expressDoneCount(){ return Object.keys(expressDone).length; }
+// Express progress is saved per deck selection (scopeKey) in state.express,
+// so a reload — or another device — picks up where she left off. Only
+// "Сбросить прогресс" / "Ещё раз" clears it.
+function saveExpress(){
+  if(!state.express) state.express = {};
+  // Deep copies: the db client may hold on to the objects it was given, and
+  // these get mutated after every answer — sending the same live objects
+  // again could look unchanged to it, so nothing after the first save stuck.
+  // The db's update() deep-merges maps, so a key dropped locally (after a
+  // reset) would survive there — write it explicitly as 0/false instead.
+  var prev = state.express[scopeKey()] || {};
+  var cur = JSON.parse(JSON.stringify({streak: expressStreak, done: expressDone, missed: expressMissed}));
+  var out = JSON.parse(JSON.stringify(cur));
+  ["streak","done","missed"].forEach(function(f){
+    Object.keys(prev[f]||{}).forEach(function(k){ if(!(k in out[f])) out[f][k] = f==="streak" ? 0 : false; });
+  });
+  state.express[scopeKey()] = cur;
+  var patch = {express:{}};
+  patch.express[scopeKey()] = out;
+  patchState(patch);
+}
+function savedExpress(){ return state.express && state.express[scopeKey()]; }
+function startExpress(reset){
+  if(!curLangDeckIds().length) return;
+  expressMode = true;
+  freePractice = true;
+  reviewingErrors = false;
+  var saved = !reset && savedExpress();
+  // 0/false entries are cleared ones (see saveExpress) — skip them.
+  function truthy(o){ var r = {}; Object.keys(o||{}).forEach(function(k){ if(o[k]) r[k] = o[k]; }); return r; }
+  expressStreak = saved ? truthy(saved.streak) : {};
+  expressDone = saved ? truthy(saved.done) : {};
+  expressMissed = saved ? truthy(saved.missed) : {};
+  var pool = poolEntries();
+  // Drop saved keys of words no longer in these decks (deleted/renamed).
+  var live = {};
+  pool.forEach(function(e){ live[entryProgKey(e)] = true; });
+  [expressStreak, expressDone, expressMissed].forEach(function(o){
+    Object.keys(o).forEach(function(k){ if(!live[k]) delete o[k]; });
+  });
+  queue = shuffle(pool.filter(function(e){ return !expressDone[entryProgKey(e)]; }));
+  queue.forEach(assignDirection);
+  expressTotal = pool.length;
+  if(reset || !saved) saveExpress();
+  if(!queue.length){
+    expressBtn.setAttribute("aria-pressed", "true");
+    renderExpressSummary();
+    return;
+  }
+  expressBtn.setAttribute("aria-pressed", "true");
+  if(state.expressOn!==scopeKey()){ state.expressOn = scopeKey(); patchState({expressOn: state.expressOn}); }
+  startBatch();
+  renderStats();
+  nextWord();
+}
+// Puts the just-answered word back into the express queue (or retires it).
+function expressAfterRound(clean){
+  var key = entryProgKey(current);
+  if(clean){
+    expressStreak[key] = (expressStreak[key]||0) + 1;
+  } else {
+    expressStreak[key] = 0;
+    expressMissed[key] = true;
+  }
+  if(expressStreak[key]>=EXPRESS_GOAL){ expressDone[key] = true; saveExpress(); return; }
+  saveExpress();
+  // A miss returns soon (2–3 cards later), a first correct answer a bit
+  // later (4–6), so it's recalled from memory, not from the last screen.
+  var gap = clean ? 4 + Math.floor(Math.random()*3) : 2 + Math.floor(Math.random()*2);
+  queue.splice(Math.min(gap, queue.length), 0, current);
+}
+expressBtn.onclick = function(){
+  if(!state) return;
+  if(expressMode) startSession(); else startExpress(false);
+};
+
 
 // builds a {fieldKey: false, ...} object sized to however many fields this
 // entry needs (2 for verbs, 6 for conjugations, 1 otherwise) — the per-round
@@ -1923,7 +2027,9 @@ function renderStats(){
   var dueToday = frozenTotal!==undefined ? frozenTotal : (doneToday + queue.length);
   statsRow.innerHTML =
     '<div class="chip chip-click" id="chipLearned">Выучено <b>'+learnedCount+'/'+total+'</b></div>'+
-    (reviewingErrors
+    (expressMode
+      ? '<div class="chip chip-click chip-express" id="chipExpress">Экспресс <b>'+expressDoneCount()+'/'+expressTotal+'</b></div>'
+      : reviewingErrors
       // "Сегодня" is always full by the time error review runs, so its slot
       // shows the review's own progress instead: fixed / all of today's.
       ? (function(){
@@ -1953,11 +2059,14 @@ statsRow.addEventListener("click", function(e){
   if(!state) return;
   if(e.target.closest("#chipLearned")) openStatsOverlay("learned");
   else if(e.target.closest("#chipToday")) openStatsOverlay("schedule");
+  else if(e.target.closest("#chipExpress")) renderExpressSummary();
 });
 
 function updateProgressBar(){
   var pct;
-  if(reviewingErrors){
+  if(expressMode){
+    pct = expressTotal ? Math.round((expressDoneCount()/expressTotal)*100) : 0;
+  } else if(reviewingErrors){
     // Counted by distinct words from the saved daily record, not
     // queue.length — a missed word goes back into the queue but is still
     // just one error, and this way a reload doesn't reset the bar.
@@ -2234,7 +2343,12 @@ function bindMatchHandlers(entry){
 function renderCard(){
   var box = currentBox();
   var dots = "";
-  for(var i=1;i<=5;i++){ dots += '<span class="dot'+(i<=box?' on':'')+'"></span>'; }
+  if(expressMode){
+    var streakNow = expressStreak[entryProgKey(current)]||0;
+    for(var ei=1;ei<=EXPRESS_GOAL;ei++){ dots += '<span class="dot'+(ei<=streakNow?' on':'')+'"></span>'; }
+  } else {
+    for(var i=1;i<=5;i++){ dots += '<span class="dot'+(i<=box?' on':'')+'"></span>'; }
+  }
   var fields = requiredFields(current);
   var isMatching = current.kind==="conjug" && box<=2;
   var isConjugType = current.kind==="conjug" && !isMatching;
@@ -2253,7 +2367,7 @@ function renderCard(){
 
   var html = ''+
     '<div class="eyebrow"><span>'+promptEyebrow(current)+
-      (freePractice && !reviewingErrors ? ' · свободно' : '')+'</span><span class="box-dots">'+dots+'</span></div>'+
+      (expressMode ? ' · экспресс' : freePractice && !reviewingErrors ? ' · свободно' : '')+'</span><span class="box-dots">'+dots+'</span></div>'+
     '<div class="ruword">'+promptText(current)+'</div>'+
     (translationLine ? '<div class="hint" style="margin-top:-10px">'+translationLine+'</div>' : '')+
     '<div class="'+(isPick?'pick-row':isMatching?'match-wrap':('fields-row'+(isConjugType?' conjug-grid':'')))+'">'+fieldsHtml+'</div>'+
@@ -2288,6 +2402,17 @@ function renderCard(){
       // Error review: finishWordRound() already put this word back into the
       // queue as a miss — a typo means it was actually fixed, so take it
       // back out and count it as reviewed, same as a clean answer.
+      if(expressMode){
+        var eqi = queue.indexOf(current);
+        if(eqi>=0) queue.splice(eqi, 1);
+        var ekey = entryProgKey(current);
+        expressStreak[ekey] = expressPrevStreak;
+        delete expressMissed[ekey];
+        expressAfterRound(true);
+        updateProgressBar();
+        var eAdv = document.getElementById("advanceBtn");
+        if(eAdv && queue.length===0) eAdv.textContent = "Итог";
+      }
       if(reviewingErrors){
         var qi = queue.indexOf(current);
         if(qi>=0) queue.splice(qi, 1);
@@ -2580,6 +2705,10 @@ function finishWordRound(){
   // reload mid-review doesn't bring already-fixed words back; a mistake
   // goes back into the queue at a random later spot, never as the very
   // next card, so it isn't just rote-repeated back-to-back.
+  if(expressMode){
+    expressPrevStreak = expressStreak[entryProgKey(current)]||0;
+    expressAfterRound(clean);
+  }
   if(reviewingErrors){
     if(clean){
       markErrorReviewed(current);
@@ -2604,7 +2733,7 @@ function finishWordRound(){
   updateProgressBar();
   renderStats();
 
-  var atBoundary = batchSeen>=BATCH_SIZE || queue.length===0;
+  var atBoundary = expressMode ? queue.length===0 : (batchSeen>=BATCH_SIZE || queue.length===0);
   var cont = document.createElement("button");
   cont.className = "btn primary";
   cont.id = "advanceBtn";
@@ -2676,7 +2805,39 @@ function applyProgress(clean){
   patchState(patch);
 }
 
+function renderExpressSummary(){
+  renderStats();
+  var done = expressDoneCount(), left = expressTotal - done;
+  var missed = Object.keys(expressMissed).length;
+  var html = '<div class="empty">'+
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M13 2L4.5 13.5H11L10 22l8.5-11.5H12L13 2z"/></svg>'+
+    '<h3>'+(left ? 'Экспресс: пауза' : 'Экспресс пройден')+'</h3>'+
+    '<div class="summary-stats">'+
+      '<div class="summary-stat"><b>'+done+'/'+expressTotal+'</b><span>запомнено</span></div>'+
+      '<div class="summary-stat"><b>'+missed+'</b><span>'+pluralRu(missed,["слово","слова","слов"])+' с ошибкой</span></div>'+
+    '</div>'+
+    '<p class="summary-footer">Экспресс не меняет график повторений. Чтобы слова остались надолго, прогони их ещё раз перед самим событием.</p>'+
+    (left ? '<button class="btn primary" id="expressContinueBtn">Продолжить</button>'
+          : '<button class="btn primary" id="expressAgainBtn">Ещё раз</button>')+
+    '<button class="btn ghost" id="expressExitBtn">К обычной тренировке</button>'+
+    (left && (done || missed) ? '<button class="btn ghost" id="expressResetBtn">Сбросить прогресс</button>' : '')+
+  '</div>';
+  cardArea.innerHTML = html;
+  var c = document.getElementById("expressContinueBtn");
+  if(c) c.onclick = function(){ if(current && queue.indexOf(current)<0 && !expressDone[entryProgKey(current)] && !roundFinished) queue.unshift(current); nextWord(); };
+  var a = document.getElementById("expressAgainBtn");
+  if(a) a.onclick = function(){ startExpress(true); };
+  var r = document.getElementById("expressResetBtn");
+  if(r) r.onclick = function(){
+    if(r.dataset.confirm){ startExpress(true); return; }
+    r.dataset.confirm = "1";
+    r.textContent = "Точно сбросить? Нажми ещё раз";
+  };
+  document.getElementById("expressExitBtn").onclick = startSession;
+}
+
 function renderSummary(isFinal){
+  if(expressMode){ renderExpressSummary(); return; }
   renderStats();
   var pct = batchSeen ? Math.round((batchCorrect/batchSeen)*100) : 0;
   var title = isFinal ? "На сегодня всё" : "Мини-тренировка пройдена";
@@ -2780,6 +2941,9 @@ function updateFooterNote(){
 }
 
 function startSession(){
+  if(expressMode){ state.expressOn = ""; patchState({expressOn: ""}); }
+  expressMode = false;
+  expressBtn.setAttribute("aria-pressed", "false");
   freePractice = false;
   reviewingErrors = false;
   if(!state.daily || state.daily.date !== todayStr() || !state.daily.words){
@@ -3406,6 +3570,9 @@ loadStateAsync().then(function(loaded){
   populateDeckModeSelect();
   startSession();
   recordDay();
+  // Reopened mid-express: carry on with it (state.expressOn remembers the
+  // mode, state.express the progress — both in the db, so any device).
+  if(state.expressOn && state.expressOn===scopeKey() && savedExpress()) startExpress(false);
 });
 })();
 </script>
