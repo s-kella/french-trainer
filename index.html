@@ -154,7 +154,15 @@ h1,h2,h3{font-family:"Fraunces",Georgia,serif;text-wrap:balance;margin:0;}
 }
 .iconbtn:hover{color:var(--ink);background:var(--surface-2);}
 .iconbtn svg{width:17px;height:17px;}
-.iconbtn[aria-pressed="true"]{color:var(--accent-ink);background:var(--accent);}
+/* Three training modes as one always-visible segmented control (also on
+   phones, where the rest of the header folds away). Same colors for every
+   mode on purpose — the selected tab alone says which one is on. */
+.mode-tabs{display:flex;gap:2px;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:3px;}
+.mode-tabs button{flex:1 1 0;min-width:0;height:36px;padding:0 8px;border:none;border-radius:999px;background:transparent;color:var(--ink-muted);font:inherit;font-size:.9rem;font-weight:600;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+@media (hover:hover){.mode-tabs button:not(:disabled):hover{color:var(--ink);}}
+.mode-tabs button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);}
+.mode-tabs button:disabled{opacity:.45;cursor:default;}
+.mode-count{font-weight:500;opacity:.8;}
 .chip-express{border-color:var(--accent);}
 
 /* On a phone the icon row + deck-select + stats chips eat most of the
@@ -425,8 +433,7 @@ button.deck-select{cursor:pointer;text-align:left;white-space:nowrap;overflow:hi
 /* Error-review mode: the progress bar fills by fixed mistakes in amber,
    and the "Сегодня" chip turns into an amber-outlined "Ошибки fixed/total"
    chip (see renderStats) — same language as the other chips. */
-.progressbar.review > div{background:var(--accent-2);}
-.chip-review{border-color:var(--accent-2);}
+
 @media (prefers-reduced-motion: reduce){ .progressbar > div{transition:none;} }
 
 /* One even rhythm for the summary screen: paragraphs carry no margins of
@@ -553,12 +560,6 @@ footer.note{font-size:.76rem;color:var(--ink-muted);text-align:center;padding-to
         <button class="iconbtn" id="catalogBtn" title="Доступные наборы" aria-label="Доступные наборы">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
         </button>
-        <button class="iconbtn" id="expressBtn" title="Экспресс: быстро выучить набор на сегодня" aria-label="Экспресс-тренировка" aria-pressed="false">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M13 2L4.5 13.5H11L10 22l8.5-11.5H12L13 2z"/></svg>
-        </button>
-        <button class="iconbtn" id="errorsTopBtn" title="Повторить ошибки" aria-label="Повторить ошибки" hidden>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5"/><circle cx="12" cy="16.3" r="0.6" fill="currentColor" stroke="none"/></svg>
-        </button>
       </div>
       <button type="button" class="streak-btn off" id="streakBtn" title="Дни занятий" aria-label="Дни занятий"><svg class="flame" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0011 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 11-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 002.5 2.5z"/></svg><span id="streakCount">0</span></button>
       <button class="iconbtn mobile-toggle" id="mobileToggleBtn" title="Показать панель" aria-label="Показать панель">
@@ -574,6 +575,12 @@ footer.note{font-size:.76rem;color:var(--ink-muted);text-align:center;padding-to
       </div>
       <div class="stats" id="statsRow"></div>
     </div>
+  </div>
+
+  <div class="mode-tabs" id="modeTabs" role="tablist" aria-label="Режим">
+    <button type="button" role="tab" data-mode="normal" aria-selected="true">Обычный</button>
+    <button type="button" role="tab" data-mode="express" aria-selected="false">Экспресс</button>
+    <button type="button" role="tab" data-mode="errors" aria-selected="false">Ошибки<span class="mode-count" id="modeErrCount"></span></button>
   </div>
 
   <div class="progressbar" id="progressBar"><div id="progressFill" style="width:0%"></div></div>
@@ -1835,7 +1842,6 @@ var expressDone = {};     // entry key -> true once mastered
 var expressMissed = {};   // entry key -> true if ever missed this run
 var expressTotal = 0;
 var expressPrevStreak = 0; // streak before this round, for "Это опечатка"
-var expressBtn = document.getElementById("expressBtn");
 
 function currentBox(){
   // Express: 1 (choice) until the first correct answer, then 3 (typed).
@@ -1888,11 +1894,9 @@ function startExpress(reset){
   expressTotal = pool.length;
   if(reset || !saved) saveExpress();
   if(!queue.length){
-    expressBtn.setAttribute("aria-pressed", "true");
     renderExpressSummary();
     return;
   }
-  expressBtn.setAttribute("aria-pressed", "true");
   if(state.expressOn!==scopeKey()){ state.expressOn = scopeKey(); patchState({expressOn: state.expressOn}); }
   startBatch();
   renderStats();
@@ -1914,10 +1918,17 @@ function expressAfterRound(clean){
   var gap = clean ? 4 + Math.floor(Math.random()*3) : 2 + Math.floor(Math.random()*2);
   queue.splice(Math.min(gap, queue.length), 0, current);
 }
-expressBtn.onclick = function(){
-  if(!state) return;
-  if(expressMode) startSession(); else startExpress(false);
-};
+var modeTabs = document.getElementById("modeTabs");
+modeTabs.addEventListener("click", function(e){
+  var b = e.target.closest && e.target.closest("button[data-mode]");
+  if(!b || b.disabled || !state) return;
+  var m = b.dataset.mode;
+  if(m===currentMode()) return;
+  if(m==="express") startExpress(false);
+  else if(m==="errors") startErrorReview();
+  else startSession();
+});
+function currentMode(){ return expressMode ? "express" : reviewingErrors ? "errors" : "normal"; }
 
 
 // builds a {fieldKey: false, ...} object sized to however many fields this
@@ -2015,7 +2026,6 @@ var cardArea = document.getElementById("cardArea");
 cardArea.innerHTML = '<div class="empty"><p>Загрузка прогресса…</p></div>';
 var statsRow = document.getElementById("statsRow");
 var progressFill = document.getElementById("progressFill");
-var errorsTopBtn = document.getElementById("errorsTopBtn");
 
 function renderStats(){
   var entries = poolEntries();
@@ -2046,9 +2056,16 @@ function renderStats(){
 // own switch, so leaving the current (unanswered) card behind is safe: it
 // hasn't written any progress yet and just stays due for its normal turn.
 function updateErrorsTopBtn(){
-  errorsTopBtn.hidden = reviewingErrors || errorKeysInScope().length===0;
+  // Mode tabs: selected = the running mode; "Ошибки" shows how many of
+  // today's mistakes are still unfixed and is greyed out (not hidden, so
+  // the tabs don't jump) when there are none.
+  var mode = currentMode(), left = errorKeysInScope().length;
+  Array.prototype.forEach.call(modeTabs.querySelectorAll("button[data-mode]"), function(b){
+    b.setAttribute("aria-selected", b.dataset.mode===mode ? "true" : "false");
+  });
+  document.getElementById("modeErrCount").textContent = left ? " · "+left : "";
+  modeTabs.querySelector('[data-mode="errors"]').disabled = !left && mode!=="errors";
 }
-errorsTopBtn.onclick = startErrorReview;
 
 // Delegated (not rebound on every renderStats() call, which replaces these
 // chips' innerHTML constantly during a session): tapping "Выучено" opens the
@@ -2367,7 +2384,7 @@ function renderCard(){
 
   var html = ''+
     '<div class="eyebrow"><span>'+promptEyebrow(current)+
-      (expressMode ? ' · экспресс' : freePractice && !reviewingErrors ? ' · свободно' : '')+'</span><span class="box-dots">'+dots+'</span></div>'+
+      (freePractice && !reviewingErrors && !expressMode ? ' · свободно' : '')+'</span><span class="box-dots">'+dots+'</span></div>'+
     '<div class="ruword">'+promptText(current)+'</div>'+
     (translationLine ? '<div class="hint" style="margin-top:-10px">'+translationLine+'</div>' : '')+
     '<div class="'+(isPick?'pick-row':isMatching?'match-wrap':('fields-row'+(isConjugType?' conjug-grid':'')))+'">'+fieldsHtml+'</div>'+
@@ -2943,7 +2960,6 @@ function updateFooterNote(){
 function startSession(){
   if(expressMode){ state.expressOn = ""; patchState({expressOn: ""}); }
   expressMode = false;
-  expressBtn.setAttribute("aria-pressed", "false");
   freePractice = false;
   reviewingErrors = false;
   if(!state.daily || state.daily.date !== todayStr() || !state.daily.words){
